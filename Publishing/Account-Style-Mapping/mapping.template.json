@@ -1,6 +1,0 @@
-{
-  "_comment": "Copy to mapping.json. There is one house style; list the accounts it feeds. Each short goes to ONE account per platform (distribution.py refuses the same video on two Instagram accounts), so cut enough shorts for the accounts you want to fill.",
-  "mapping": {
-    "Style-01-ScaleUp-Master": ["yt-main", "ig-main"]
-  }
-}

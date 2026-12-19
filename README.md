@@ -43,6 +43,7 @@ Remotion is free for individuals and teams of up to 3 people; a company licence 
 
 ## Business styles, assets and tools (v2)
 - **One house style**, `Styles/Style-01-ScaleUp-Master`, measured shot by shot from the owner's own edits (Amazon Ergo, Marsh IPL vs PSL, Marvel vs Sony): two-line title hook, short presenter beats cut against the real thing, source chips, logo plates, stamped numbers with red pills, light cards with sources, A/B recap pills, a quiet music bed and a "Follow @handle" end card per account. The earlier twelve styles were removed on 2026-12-19 (moved to the Trash). Measurements: `References/User-Reference-Edits/MASTER-STYLE-SPEC.md`.
+- **Distribution**: every account has one style (`account_styles.py`), and each case study posts ONE short per account (`distribution.py assign`). Only the short x style pairs the accounts need are rendered.
 - **Permissions**: every outside tool (Chrome web pictures, Canva AI images, stock APIs, apps, MCPs) is used only after the owner's yes for that project, recorded with `mr.py permission`.
 - **Playbook**: `References/Business-Playbook/` (12 content categories, storytelling, fact integrity, visual treatments, B-roll, sound design, podcasts, platforms, distribution) with the sources and their limits.
 - **Choosing**: `Skills/04-Style-Management/Scripts/recommend_style.py` ranks styles with reasons and proposes a distinct variation set; the user approves or picks any style by hand.

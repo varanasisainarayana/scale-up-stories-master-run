@@ -1,17 +1,44 @@
 {
-  "_comment": "Instagram needs a Business or Creator account linked to a Meta developer app. Copy to Publishing/Accounts/<account_id>.json.",
+  "_comment": "Instagram needs a Business or Creator account linked to a Meta developer app. Copy to Publishing/Accounts/<account_id>.json. `style` is the ONE style this account posts in (set with account_styles.py).",
   "account_id": "ig-main",
   "platform": "instagram",
   "display_name": "My Instagram",
   "handle": "@myaccount",
   "niche": "business case studies",
   "target_audience": "small business owners in India",
-  "preferred_styles": ["Style-01-ScaleUp-Master"],
+  "preferred_styles": [
+    "Style-01-ScaleUp-Master"
+  ],
   "timezone": "Asia/Kolkata",
-  "posting_windows": ["12:00-13:00", "20:00-22:00"],
+  "posting_windows": [
+    "12:00-13:00",
+    "20:00-22:00"
+  ],
   "daily_limit": 2,
   "restrictions": [],
-  "caption_rules": { "language": "english", "tone": "plain and direct", "max_hashtags": 8, "always_hashtags": [], "never_hashtags": [], "cta": "Follow for more" },
-  "auth": { "method": "access-token", "keychain": { "access_token": "instagram:ig-main:access-token" }, "ig_user_id": "", "api_version": "v21.0", "status": "not-connected" },
-  "platform_settings": { "instagram": { "share_to_feed": true, "upload": "resumable" } }
+  "caption_rules": {
+    "language": "english",
+    "tone": "plain and direct",
+    "max_hashtags": 8,
+    "always_hashtags": [],
+    "never_hashtags": [],
+    "cta": "Follow for more"
+  },
+  "auth": {
+    "method": "access-token",
+    "keychain": {
+      "access_token": "instagram:ig-main:access-token"
+    },
+    "ig_user_id": "",
+    "api_version": "v21.0",
+    "status": "not-connected"
+  },
+  "platform_settings": {
+    "instagram": {
+      "share_to_feed": true,
+      "upload": "resumable"
+    }
+  },
+  "style": "Style-01-ScaleUp-Master",
+  "active": true
 }

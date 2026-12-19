@@ -1,6 +1,6 @@
 # Instructions: Content Distribution
 
-1. **Check readiness.** `mr.py doctor` shows accounts; `ls Publishing/Accounts/*.json` and `Publishing/Account-Style-Mapping/mapping.json` must exist. If not, tell the user to copy the templates in `Publishing/Accounts/templates/` and `mapping.template.json` and fill them (no secrets in those files), or offer to write them from the user's answers (account ids, platform, niche, audience, preferred styles, time zone, caption and hashtag rules).
+1. **Check readiness.** `mr.py doctor` shows accounts; every account file in `Publishing/Accounts/` needs a `style` (`account_styles.py list`). If there are no accounts, tell the user to copy the templates in `Publishing/Accounts/templates/` and fill them (no secrets in those files), or offer to write them from the user's answers.
 2. **Plan.** `python3 Skills/08-Content-Distribution/Scripts/distribution.py plan <project>`: one task per approved render × account mapped to that render's style, id `<render_id>@<account_id>`; prints `unique_renders` and `publishing_tasks`. Example: 2 shorts × 4 styles = 8 renders; each style mapped to 5 accounts → 40 tasks.
 3. **Write metadata per task** into `manifest.distribution.<task>.metadata` (`mr.py record <project> distribution <task_id> --json '{"metadata": {...}}'`):
    - YouTube Shorts: `title` (≤ 100 chars, plain, specific, no clickbait the video does not deliver), `description` (what the video says, one CTA, hashtags), `tags`, `visibility` (account default), `cover` note.
@@ -15,7 +15,13 @@
 ## Business content (v2): distribution that stays original
 The main channel carries the full stories; distribution accounts carry short-form repurposes that give a taste and point back honestly ("Full story on ScaleUpStories"). No logos on videos: account identity is the profile picture.
 - **Variations.** One clip becomes *different* videos, not copies: at least 4 of hook line and placement, pacing and cut rhythm, caption design, visual treatment, grade, audio design, ending. `distribution.py validate` now **refuses**: more than one version of a clip on one account (unless the tasks say `allow_series`), the same video on two accounts of one platform, and two versions of a clip whose styles differ in fewer than 6 structural dimensions. `schedule.py build` keeps the same clip at least 24 h apart across accounts.
-- **Account mapping.** Each account has a personality and 2-4 styles (`Publishing/Account-Style-Mapping/EXAMPLE_4_ACCOUNTS.md`). Different accounts get different wording, hooks and hashtags for the same clip.
+- **Account styles.** Each account posts in ONE style (`account_styles.py`); several accounts may share one. Each case study gives each account ONE short (`distribution.py assign`). Different accounts get different wording, hooks and hashtags.
 - **Reels**: first line is the hook, one line of value, one CTA, 3-5 relevant hashtags, cover chosen from the cover frame at `plan.cover_at` and checked inside the profile-grid crop (centre 3:4); safe zones as in `References/Business-Playbook/08-platforms.md`. **Shorts**: title under 70 characters where possible, specific and honest, 1-3 hashtags incl. #Shorts only if useful; description says what the video covers and where the full story is.
 - **Language**: Roman-script Telugu-English in the account's tone; no clickbait the video does not deliver; no misleading hooks; no copied captions across accounts; rotate CTAs.
 - **Policy notes**: Instagram's originality ranking judges accounts over about a month and demotes near-duplicate posts; YouTube's reused-content rule is channel-level monetisation policy; label AI-generated visuals where the platform requires. Policies change: re-check before launch.
+
+
+<!-- one-short-per-account:v1 -->
+## One short per account (owner's rule, 2026-12-19)
+A case study posts ONE short to each account, in that account's own style. Order: shorts approved (Gate 1) -> `distribution.py assign <project>` (show the owner the table: which short goes to which account; apply their changes with `--set`) -> `render_batch.py <project> --assigned` (only the needed short x style pairs) -> Gate 3 -> `distribution.py plan` (one task per account) -> metadata -> `validate` -> `finalize` (end card per handle) -> Gate 4.
+Never plan several shorts or several styles for one account from one case study. The old style-to-accounts mapping file is gone; styles live on the accounts.

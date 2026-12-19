@@ -390,5 +390,45 @@ class Minimal(unittest.TestCase):
         self.assertIn("pad=1080:1920", g)
 
 
+class OneShortPerAccount(unittest.TestCase):
+    """A case study posts ONE short per account, in the account's own style."""
+    def setUp(self):
+        d = Path(tempfile.mkdtemp()); self.d = d; self.env = {**os.environ, "MASTERRUN_ROOT": str(d)}
+        for sub in ("Projects", "Logs", "Config", "Publishing/Accounts"): (d / sub).mkdir(parents=True)
+        (d / "Config/settings.json").write_text(json.dumps({"distribution": {"same_video_same_platform": "warn"}}))
+        (d / "Styles").mkdir(); (d / "Styles/Style-01-ScaleUp-Master").symlink_to(ROOT / "Styles/Style-01-ScaleUp-Master")
+        for aid, plat in (("ig-a", "instagram"), ("ig-b", "instagram"), ("ig-c", "instagram"), ("yt-a", "youtube")):
+            (d / f"Publishing/Accounts/{aid}.json").write_text(json.dumps({"account_id": aid, "platform": plat, "handle": "@" + aid, "style": "Style-01-ScaleUp-Master", "caption_rules": {}}))
+        mr_ = lambda *a: run(ROOT / "Integrations/Tools/mr.py", *a, env=self.env)
+        mr_("new-project", "t", "--id", "T1")
+        for sid in ("S1", "S2"): mr_("record", "T1", "shorts", sid, "--json", json.dumps({"start": 0, "end": 30, "hook": "h", "reason": "r"}))
+        mr_("approve", "T1", "shorts", "--all")
+        self.dist = lambda *a: run(S / "08-Content-Distribution/Scripts/distribution.py", *a, env=self.env)
+    def asg(self): return json.loads((self.d / "Projects/T1/Approvals/assignments.json").read_text())
+    def test_every_account_gets_one_short_and_platform_spreads_first(self):
+        r = self.dist("assign", "T1"); self.assertEqual(r.returncode, 0, r.stderr)
+        a = self.asg(); self.assertEqual(set(a), {"ig-a", "ig-b", "ig-c", "yt-a"})
+        self.assertEqual({a["ig-a"], a["ig-b"]}, {"S1", "S2"})                       # two IG accounts get different shorts before any repeat
+        self.assertIn('"renders_needed": 2', r.stdout)                                # 2 shorts x 1 style, not shorts x accounts
+    def test_pins_and_missing_style(self):
+        self.dist("assign", "T1", "--set", "ig-c=S2"); self.assertEqual(self.asg()["ig-c"], "S2")
+        f = self.d / "Publishing/Accounts/ig-b.json"; x = json.loads(f.read_text()); x.pop("style"); f.write_text(json.dumps(x))
+        r = self.dist("assign", "T1", "--clear"); self.assertNotEqual(r.returncode, 0); self.assertIn("without a style", r.stderr)
+    def test_validate_refuses_two_posts_on_one_account_and_follows_policy(self):
+        mf = self.d / "Projects/T1/manifest.json"; m = json.loads(mf.read_text())
+        md = lambda c: {"caption": c}
+        m["distribution"] = {"R1@ig-a": {"render_id": "R1", "account_id": "ig-a", "platform": "instagram", "metadata": md("one")},
+                             "R2@ig-a": {"render_id": "R2", "account_id": "ig-a", "platform": "instagram", "metadata": md("two")}}
+        mf.write_text(json.dumps(m)); r = self.dist("validate", "T1"); self.assertEqual(r.returncode, 1); self.assertIn("ONE short per account", r.stdout)
+        m["distribution"] = {"R1@ig-a": {"render_id": "R1", "account_id": "ig-a", "platform": "instagram", "metadata": md("one")},
+                             "R1@ig-b": {"render_id": "R1", "account_id": "ig-b", "platform": "instagram", "metadata": md("two")}}
+        mf.write_text(json.dumps(m)); r = self.dist("validate", "T1"); self.assertEqual(r.returncode, 0, r.stdout); self.assertIn("same video", r.stderr)
+        (self.d / "Config/local.json").write_text(json.dumps({"distribution": {"same_video_same_platform": "refuse"}}))
+        self.assertEqual(self.dist("validate", "T1").returncode, 1)
+    def test_account_styles_tool(self):
+        r = run(S / "08-Content-Distribution/Scripts/account_styles.py", "list", env=self.env); self.assertIn("Style-01-ScaleUp-Master: 4 account(s)", r.stdout)
+        r = run(S / "08-Content-Distribution/Scripts/account_styles.py", "set", "Style-99-None", "ig-a", env=self.env); self.assertNotEqual(r.returncode, 0)
+
+
 if __name__ == "__main__":
     unittest.main()

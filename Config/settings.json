@@ -1,6 +1,13 @@
 {
   "_comment": "Shared defaults. Put this Mac's overrides in Config/local.json (git-ignored). Never put secrets in either file.",
-  "language": { "spoken": ["te", "en"], "captions": "tinglish-latin", "ui": "en" },
+  "language": {
+    "spoken": [
+      "te",
+      "en"
+    ],
+    "captions": "tinglish-latin",
+    "ui": "en"
+  },
   "transcription": {
     "engine": "whisper-cli",
     "engine_choice": "auto",
@@ -9,20 +16,78 @@
     "mode": "english-pass-then-gap-check",
     "note": "The transcript is the source of truth. If a script exists and differs, the transcript wins and the difference is reported."
   },
-  "shorts": { "count": 3, "min_seconds": 20, "target_seconds": 35, "max_seconds": 60, "end_on_pause_seconds": 0.22, "one_continuous_stretch": true },
-  "video": { "aspect": "9:16", "width": 1080, "height": 1920, "fps": 30, "codec": "h264", "crf": 18, "audio_lufs": -14, "true_peak_db": -1.5 },
-  "quality": { "min_height": 1080, "max_black_seconds": 0.5, "max_freeze_seconds": 1.0, "lufs_tolerance": 1.5, "max_attempts": 3 },
-  "assets": { "free_stock_sources": ["pexels", "pixabay", "coverr"], "ai_clips": "off", "ai_spend_cap_usd_per_short": 0, "require_licence_log": true },
+  "shorts": {
+    "count": 3,
+    "min_seconds": 20,
+    "target_seconds": 35,
+    "max_seconds": 60,
+    "end_on_pause_seconds": 0.22,
+    "one_continuous_stretch": true
+  },
+  "video": {
+    "aspect": "9:16",
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "codec": "h264",
+    "crf": 18,
+    "audio_lufs": -14,
+    "true_peak_db": -1.5
+  },
+  "quality": {
+    "min_height": 1080,
+    "max_black_seconds": 0.5,
+    "max_freeze_seconds": 1.0,
+    "lufs_tolerance": 1.5,
+    "max_attempts": 3
+  },
+  "assets": {
+    "free_stock_sources": [
+      "pexels",
+      "pixabay",
+      "coverr"
+    ],
+    "ai_clips": "off",
+    "ai_spend_cap_usd_per_short": 0,
+    "require_licence_log": true
+  },
   "publishing": {
     "dry_run_default": true,
-    "platforms": ["youtube", "instagram"],
+    "platforms": [
+      "youtube",
+      "instagram"
+    ],
     "scheduler": "launchd-local",
     "poll_minutes": 5,
     "youtube_daily_upload_cap": 6,
     "instagram_daily_post_cap": 25,
-    "retry": { "max": 2, "wait_minutes": 10 },
+    "retry": {
+      "max": 2,
+      "wait_minutes": 10
+    },
     "default_timezone": "Asia/Kolkata"
   },
-  "analytics": { "refresh_hours": 24, "reports": ["daily", "weekly", "monthly"] },
-  "approvals": { "required": ["shorts", "style", "video", "distribution", "publishing"], "bulk_allowed": true }
+  "analytics": {
+    "refresh_hours": 24,
+    "reports": [
+      "daily",
+      "weekly",
+      "monthly"
+    ]
+  },
+  "approvals": {
+    "required": [
+      "shorts",
+      "style",
+      "video",
+      "distribution",
+      "publishing"
+    ],
+    "bulk_allowed": true
+  },
+  "distribution": {
+    "one_short_per_account": true,
+    "same_video_same_platform": "warn",
+    "note": "Each case study posts ONE short per account, in the account's own style. same_video_same_platform: allow | warn | refuse (the same video on several Instagram or several YouTube accounts; staggered >= 24 h by the schedule)."
+  }
 }

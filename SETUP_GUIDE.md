@@ -32,7 +32,7 @@ Open `MasterRun` in Claude Code. Claude reads `CLAUDE.md` and `MASTER_PROMPT.md`
 ## 4. Connect your accounts (you do this; Claude never sees a password)
 
 1. Copy `Publishing/Accounts/templates/account.template.json` (YouTube) or `instagram.template.json` to `Publishing/Accounts/<account_id>.json` and fill in the name, niche, audience, time zone, daily limit, hashtag rules. No tokens in these files.
-2. Copy `Publishing/Account-Style-Mapping/mapping.template.json` to `mapping.json` and map each style to its accounts (many-to-many).
+2. Give each account its style (one style per account): `python3 Skills/08-Content-Distribution/Scripts/account_styles.py set <Style-id> --all` (see `Publishing/Account-Style-Mapping/README.md`).
 3. Store secrets in the macOS Keychain (typed hidden): `python3 Integrations/Tools/mr.py secret set <name>` for the names in your account file. Details and where to get each value: `Publishing/Credentials/README.md`.
 4. YouTube sign-in: `python3 Skills/09-Scheduling-Publishing/Scripts/connect_youtube.py <account_id>` (opens your browser).
 5. Instagram: a Business or Creator account, a Meta developer app, a long-lived access token and the account's `ig_user_id`.
@@ -79,7 +79,7 @@ Copy the folder without `Inputs/`, `Projects/`, `Logs/` and your account files (
 1. **Music**: nothing is bundled. Download or generate instrumental tracks you may use commercially into `Assets/Audio/Music/<category>/` and add each to `Assets/Audio/Music/catalog.json` (see that folder's README). Without any, videos render without music and say so.
 2. **Fonts**: the styles use Georgia, Avenir Next (+Condensed), Helvetica Neue, Menlo, DIN Alternate (installed on macOS). On another computer check `fc-list | grep -i "<name>"`.
 3. **Graphics**: `cd Integrations/Tools/remotion && npm install`; the first render downloads Remotion's browser (about 100-200 MB). Remotion needs a company licence for teams larger than 3 people.
-4. **Accounts**: copy `Publishing/Account-Style-Mapping/EXAMPLE_4_ACCOUNTS.md` as a starting design. One clip gets one version per account; the validator enforces it.
+4. **Accounts**: one style per account (`account_styles.py`); each case study posts ONE short per account (`distribution.py assign`), see `Publishing/Account-Style-Mapping/README.md`.
 5. **AI visuals/music** are off by default (`assets.ai_clips: "off"`); each AI asset needs your approval and is labelled illustrative.
 
 ### Verified and not verified (2026-12-19)

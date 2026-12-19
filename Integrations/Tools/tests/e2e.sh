@@ -6,7 +6,7 @@ set -euo pipefail
 SRC="$(cd "$(dirname "$0")/../../.." && pwd)"
 W="$(mktemp -d /tmp/masterrun-e2e.XXXXXX)"; export MASTERRUN_ROOT="$W/MasterRun"
 trap '[ "${1:-}" = keep ] || rm -rf "$W"' EXIT
-rsync -a --exclude node_modules --exclude Projects --exclude Logs --exclude .git "$SRC/" "$MASTERRUN_ROOT/"
+rsync -a --exclude node_modules --exclude Projects --exclude Logs --exclude .git --exclude .venv --exclude "Publishing/Accounts/*.json" --exclude Config/local.json "$SRC/" "$MASTERRUN_ROOT/"
 mkdir -p "$MASTERRUN_ROOT"/{Projects,Logs}
 cd "$MASTERRUN_ROOT"
 MR="python3 Integrations/Tools/mr.py"; S=Skills
@@ -37,13 +37,16 @@ $MR set-state $P "Shorts extracted" >/dev/null; $MR set-state $P "Awaiting short
 step "Gate 1 + Gate 2 (the user's yes, simulated)"; $MR approve $P shorts --all | tail -2
 ST1=Style-01-ScaleUp-Master   # the one house style
 for st in $ST1; do $MR record $P styles $st --json '{}' >/dev/null; $MR approve $P style $st | tail -1; done
-step "6 render (2 renders: 2 shorts x the master style)"; $MR set-state $P "Styling and editing" >/dev/null
-python3 $S/06-Video-Editing/Scripts/render_batch.py $P --styles $ST1 | tail -8
-step "re-run: nothing should be rendered again"; python3 $S/06-Video-Editing/Scripts/render_batch.py $P --styles $ST1 | tail -5
-step "Gate 3 video approval"; $MR set-state $P "Awaiting video approval" >/dev/null; $MR approve $P video --all | tail -1; $MR set-state $P "Ready for distribution" >/dev/null
-step "8 accounts + mapping + plan"
+step "accounts: each has ONE style (all on the master style)"
 cp Publishing/Accounts/templates/account.template.json Publishing/Accounts/yt-test.json; sed -i '' 's/yt-main/yt-test/g' Publishing/Accounts/yt-test.json
-cp Publishing/Accounts/templates/instagram.template.json Publishing/Accounts/ig-test.json; sed -i '' 's/ig-main/ig-test/g' Publishing/Accounts/ig-test.json
+for n in ig-test ig-test2 ig-test3; do cp Publishing/Accounts/templates/instagram.template.json Publishing/Accounts/$n.json; sed -i '' "s/ig-main/$n/g; s/@myaccount/@$n/" Publishing/Accounts/$n.json; done
+python3 $S/08-Content-Distribution/Scripts/account_styles.py set $ST1 --all; python3 $S/08-Content-Distribution/Scripts/account_styles.py list
+step "assign: one short per account (spread across accounts, different shorts first on one platform)"
+python3 $S/08-Content-Distribution/Scripts/distribution.py assign $P | tail -4
+step "6 render only the assigned (short, style) pairs"; $MR set-state $P "Styling and editing" >/dev/null
+python3 $S/06-Video-Editing/Scripts/render_batch.py $P --assigned | tail -8
+step "re-run: nothing should be rendered again"; python3 $S/06-Video-Editing/Scripts/render_batch.py $P --assigned | tail -5
+step "Gate 3 video approval"; $MR set-state $P "Awaiting video approval" >/dev/null; $MR approve $P video --all | tail -1; $MR set-state $P "Ready for distribution" >/dev/null
 fill() { python3 - "$P" <<'PY'
 import json, subprocess, sys
 p = sys.argv[1]; plan = json.load(open(f"Projects/{p}/Approvals/distribution-plan.json"))
@@ -53,17 +56,18 @@ for tid, t in plan.items():
     subprocess.run(["python3", "Integrations/Tools/mr.py", "record", p, "distribution", tid, "--json", json.dumps({**t, "metadata": md})], check=True, capture_output=True)
 PY
 }
-# the same render on two Instagram accounts must be refused (it would be a duplicate post)
-cp Publishing/Accounts/ig-test.json Publishing/Accounts/ig-test2.json; sed -i '' 's/ig-test/ig-test2/g; s/@myaccount/@myaccount2/' Publishing/Accounts/ig-test2.json
-echo "{\"mapping\":{\"$ST1\":[\"ig-test\",\"ig-test2\"]}}" > Publishing/Account-Style-Mapping/mapping.json
-python3 $S/08-Content-Distribution/Scripts/distribution.py plan $P >/dev/null; fill
-if python3 $S/08-Content-Distribution/Scripts/distribution.py validate $P >"$W/val.txt"; then echo "FAIL: the same render on two Instagram accounts was accepted"; exit 1; else grep -m1 "one account per platform" "$W/val.txt" && echo "(refused as expected)" || { echo "FAIL: refused for the wrong reason"; cat "$W/val.txt"; exit 1; }; fi
-rm Publishing/Accounts/ig-test2.json
-# the real mapping: one Instagram and one YouTube account
-echo "{\"mapping\":{\"$ST1\":[\"yt-test\",\"ig-test\"]}}" > Publishing/Account-Style-Mapping/mapping.json
-python3 $S/08-Content-Distribution/Scripts/distribution.py plan $P | tail -3
+step "8 plan: one task per account"
+python3 $S/08-Content-Distribution/Scripts/distribution.py plan $P | tail -2
+python3 - "$P" <<'PY'
+import json, sys
+d = json.load(open(f"Projects/{sys.argv[1]}/manifest.json"))["distribution"]; accts = [t["account_id"] for t in d.values()]
+assert len(accts) == len(set(accts)) == 4, accts; print(f"{len(accts)} tasks, one per account")
+PY
 fill
-python3 $S/08-Content-Distribution/Scripts/distribution.py validate $P | tail -3
+python3 $S/08-Content-Distribution/Scripts/distribution.py validate $P 2>"$W/warn.txt" | tail -3; grep -m1 "same video" "$W/warn.txt" && echo "(warned: same short on two Instagram accounts, staggered)"
+echo '{"distribution": {"same_video_same_platform": "refuse"}}' > Config/local.json
+if python3 $S/08-Content-Distribution/Scripts/distribution.py validate $P >/dev/null 2>&1; then echo "FAIL: refuse setting ignored"; exit 1; else echo "(refused when the owner sets 'refuse')"; fi
+rm Config/local.json
 step "per-account copies with the end card (Follow @handle)"
 python3 $S/08-Content-Distribution/Scripts/distribution.py finalize $P | tail -1
 python3 - "$P" <<'PY'

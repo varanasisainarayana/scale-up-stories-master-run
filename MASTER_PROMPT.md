@@ -54,7 +54,7 @@ A request may use one skill or all ten in order. Skill details live in each skil
 
 1. **Understand.** Name the project (`mr.py new-project "<title>"` if new, otherwise `mr.py status`). Work out which skills the request needs and in which order, using the pipeline in section 5.
 2. **Check the ground.** Run `mr.py doctor` if it has not run this session, and `mr.py status <project>` to see the state, what is approved and what is already rendered or published. Skip finished steps (idempotency, section 6).
-3. **Tell the user the plan in 3 to 6 lines**: skills in order, counts (shorts in the house style = unique renders; one account per short per platform), what you need, which outside tools you need permission for, where you will stop for approval. Proceed without waiting unless a missing input or a mandatory approval blocks you.
+3. **Tell the user the plan in 3 to 6 lines**: skills in order, counts (each account gets ONE short in its own style; renders = distinct short x style pairs the accounts need), what you need, which outside tools you need permission for, where you will stop for approval. Proceed without waiting unless a missing input or a mandatory approval blocks you.
 4. **Execute one skill at a time.** Each skill validates its own output (its `VALIDATION.md`) and records state with `mr.py set-state` and `mr.py log`.
 5. **Stop at every approval gate** (section 5), show exactly what is being approved, and record the answer with `mr.py approve` or `mr.py reject`. Never approve on the user's behalf.
 6. **Report in plain words**: what is done and verified, what is not, what you need next. No jargon, short sentences.

@@ -1,21 +1,50 @@
 {
-  "_comment": "Copy to Publishing/Accounts/<account_id>.json. No tokens here: only names of Keychain entries (set each with: python3 Integrations/Tools/mr.py secret set <name>).",
+  "_comment": "Copy to Publishing/Accounts/<account_id>.json. No tokens here: only names of Keychain entries (set each with: python3 Integrations/Tools/mr.py secret set <name>). `style` is the ONE style this account posts in (set with account_styles.py).",
   "account_id": "yt-main",
   "platform": "youtube",
   "display_name": "My channel",
   "handle": "@mychannel",
   "niche": "business case studies",
   "target_audience": "small business owners in India",
-  "preferred_styles": ["Style-01-ScaleUp-Master"],
+  "preferred_styles": [
+    "Style-01-ScaleUp-Master"
+  ],
   "timezone": "Asia/Kolkata",
-  "posting_windows": ["09:00-10:00", "19:00-21:00"],
+  "posting_windows": [
+    "09:00-10:00",
+    "19:00-21:00"
+  ],
   "daily_limit": 2,
-  "restrictions": ["no medical claims", "no competitor names in titles"],
-  "caption_rules": { "language": "english", "tone": "plain and direct", "max_hashtags": 5, "always_hashtags": ["#shorts"], "never_hashtags": [], "cta": "Follow for more case studies" },
+  "restrictions": [
+    "no medical claims",
+    "no competitor names in titles"
+  ],
+  "caption_rules": {
+    "language": "english",
+    "tone": "plain and direct",
+    "max_hashtags": 5,
+    "always_hashtags": [
+      "#shorts"
+    ],
+    "never_hashtags": [],
+    "cta": "Follow for more case studies"
+  },
   "auth": {
     "method": "oauth-refresh-token",
-    "keychain": { "client_id": "youtube:yt-main:client-id", "client_secret": "youtube:yt-main:client-secret", "refresh_token": "youtube:yt-main:refresh-token" },
+    "keychain": {
+      "client_id": "youtube:yt-main:client-id",
+      "client_secret": "youtube:yt-main:client-secret",
+      "refresh_token": "youtube:yt-main:refresh-token"
+    },
     "status": "not-connected"
   },
-  "platform_settings": { "youtube": { "category_id": "27", "made_for_kids": false, "default_visibility": "public" } }
+  "platform_settings": {
+    "youtube": {
+      "category_id": "27",
+      "made_for_kids": false,
+      "default_visibility": "public"
+    }
+  },
+  "style": "Style-01-ScaleUp-Master",
+  "active": true
 }

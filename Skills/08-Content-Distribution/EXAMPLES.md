@@ -6,4 +6,4 @@
 **YouTube metadata:** title "How a bakery grew sales 40% by replying in 5 minutes" (52 chars); description: two lines of what the video says, "Follow for more case studies", `#shorts #smallbusiness`.
 **Instagram caption:** first line "Reply faster, sell more." then the 3 steps in 3 short lines, CTA, 6 hashtags (account allows 8).
 
-**Change:** the user moves Style-02 from `ig-main` to `ig-second`. Edit `mapping.json`, run `plan` again: old `…@ig-main` tasks for that style disappear from the plan, new `…@ig-second` tasks appear with empty metadata; only those need new copy and approval.
+**Change:** the user wants `ig-scaleup-bites` to get S3 instead: `distribution.py assign P --set ig-scaleup-bites=S3`, then `render_batch.py P --assigned` (renders S3 only if it is not rendered yet) and `plan` again: the old task for that account disappears, the new one is added.
