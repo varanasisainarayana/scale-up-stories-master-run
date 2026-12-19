@@ -1,0 +1,15 @@
+{
+  "title": "EXAMPLE: How it makes money",
+  "steps": [
+    {
+      "label": "Customers subscribe"
+    },
+    {
+      "label": "Monthly fee collected"
+    },
+    {
+      "label": "Costs stay low",
+      "detail": "shared infrastructure"
+    }
+  ]
+}

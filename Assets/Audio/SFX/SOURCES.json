@@ -1,0 +1,16 @@
+{
+  "made_by": "MasterRun make_sfx.py (FFmpeg synthesis)",
+  "licence": "CC0 / public domain: free for any use, no credit required",
+  "files": [
+    "whoosh_soft",
+    "whoosh_fast",
+    "impact_low",
+    "impact_hit",
+    "tick",
+    "pop",
+    "riser",
+    "swell",
+    "room_tone"
+  ],
+  "note": "Functional starter set. Replace with licensed library sounds of the same names for a richer palette, and log those licences."
+}

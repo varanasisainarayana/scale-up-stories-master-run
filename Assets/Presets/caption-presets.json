@@ -1,0 +1,186 @@
+{
+  "_note": "Building blocks for a new style: copy a block into style-config.json (typography + captions). Each is what an existing style uses.",
+  "presets": {
+    "soft-fade-serif": {
+      "from": "Style-01",
+      "typography": {
+        "font": "Georgia",
+        "caption_size": 62,
+        "case": "none",
+        "outline": 3,
+        "shadow": 2,
+        "y_pct": 78
+      },
+      "captions": {
+        "words_per_group": 5,
+        "animation": "fade",
+        "highlight_keyword": true
+      }
+    },
+    "label-sentence": {
+      "from": "Style-02",
+      "typography": {
+        "font": "Avenir Next",
+        "caption_size": 56,
+        "case": "none",
+        "box": {
+          "on": true,
+          "color": "#101418",
+          "alpha": 0.62,
+          "pad": 14
+        },
+        "y_pct": 76
+      },
+      "captions": {
+        "words_per_group": 6,
+        "animation": "none",
+        "highlight_keyword": true
+      }
+    },
+    "data-label-green-numbers": {
+      "from": "Style-03",
+      "typography": {
+        "font": "Avenir Next Condensed",
+        "caption_size": 64,
+        "case": "none",
+        "number_color": "#3DDC84",
+        "box": {
+          "on": true,
+          "color": "#07101F",
+          "alpha": 0.7,
+          "pad": 12
+        },
+        "y_pct": 80
+      },
+      "captions": {
+        "words_per_group": 4,
+        "animation": "slide",
+        "highlight_keyword": true
+      }
+    },
+    "warm-fade": {
+      "from": "Style-04",
+      "typography": {
+        "font": "Avenir Next",
+        "caption_size": 68,
+        "case": "none",
+        "outline": 4,
+        "shadow": 2,
+        "y_pct": 74
+      },
+      "captions": {
+        "words_per_group": 4,
+        "animation": "fade",
+        "highlight_keyword": true
+      }
+    },
+    "podcast-small": {
+      "from": "Style-05",
+      "typography": {
+        "font": "Helvetica Neue",
+        "caption_size": 54,
+        "case": "none",
+        "outline": 3,
+        "y_pct": 76
+      },
+      "captions": {
+        "words_per_group": 6,
+        "animation": "fade",
+        "highlight_keyword": true
+      }
+    },
+    "retention-pop": {
+      "from": "Style-06",
+      "typography": {
+        "font": "Avenir Next Condensed",
+        "caption_size": 76,
+        "case": "none",
+        "outline": 6,
+        "highlight": "#FFE600",
+        "y_pct": 68
+      },
+      "captions": {
+        "words_per_group": 3,
+        "animation": "pop",
+        "highlight_keyword": true
+      }
+    },
+    "explainer-slide": {
+      "from": "Style-07",
+      "typography": {
+        "font": "Avenir Next",
+        "caption_size": 60,
+        "case": "none",
+        "box": {
+          "on": true,
+          "color": "#0F1B3D",
+          "alpha": 0.78,
+          "pad": 14
+        },
+        "y_pct": 82
+      },
+      "captions": {
+        "words_per_group": 5,
+        "animation": "slide",
+        "highlight_keyword": true
+      }
+    },
+    "plain": {
+      "from": "Style-08",
+      "typography": {
+        "font": "Helvetica Neue",
+        "caption_size": 50,
+        "case": "none",
+        "outline": 2,
+        "y_pct": 78
+      },
+      "captions": {
+        "words_per_group": 6,
+        "animation": "none",
+        "highlight_keyword": false
+      }
+    },
+    "shout-upper": {
+      "from": "Style-09",
+      "typography": {
+        "font": "Avenir Next Condensed",
+        "caption_size": 96,
+        "case": "upper",
+        "outline": 8,
+        "highlight": "#FFD400",
+        "y_pct": 62
+      },
+      "captions": {
+        "words_per_group": 2,
+        "animation": "pop",
+        "highlight_keyword": true
+      }
+    },
+    "typewriter-label": {
+      "from": "Style-10",
+      "typography": {
+        "font": "Menlo",
+        "caption_size": 50,
+        "case": "none",
+        "box": {
+          "on": true,
+          "color": "#000000",
+          "alpha": 0.7,
+          "pad": 12
+        },
+        "y_pct": 77
+      },
+      "captions": {
+        "words_per_group": 5,
+        "animation": "fade",
+        "highlight_keyword": true
+      }
+    }
+  },
+  "safe_zone": {
+    "bottom_px": 310,
+    "top_px": 210,
+    "right_px": 100,
+    "note": "y_pct <= 83 keeps captions out of the platform UI at 1080x1920; the validator enforces it."
+  }
+}

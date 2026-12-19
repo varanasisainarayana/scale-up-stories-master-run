@@ -1,0 +1,87 @@
+{
+  "_note": "Fonts verified installed on the build Mac (2026-12-19). A font that is not installed makes FFmpeg/libass fall back silently, so run `fc-list | grep -i <name>` on any other machine first.",
+  "pairs": [
+    {
+      "id": "documentary-serif",
+      "caption": "Georgia",
+      "display": "Georgia",
+      "mood": "serious, human, editorial",
+      "case": "sentence",
+      "sizes": {
+        "caption": 62,
+        "hook": 74
+      }
+    },
+    {
+      "id": "editorial-clean",
+      "caption": "Avenir Next",
+      "display": "Avenir Next",
+      "mood": "confident, modern, calm",
+      "case": "sentence",
+      "sizes": {
+        "caption": 56,
+        "hook": 64
+      }
+    },
+    {
+      "id": "data-condensed",
+      "caption": "Avenir Next Condensed",
+      "display": "DIN Alternate",
+      "mood": "precise, numeric",
+      "case": "sentence",
+      "sizes": {
+        "caption": 64,
+        "hook": 70
+      }
+    },
+    {
+      "id": "retention-heavy",
+      "caption": "Avenir Next Condensed",
+      "display": "Impact",
+      "mood": "loud, fast, high-energy",
+      "case": "upper",
+      "sizes": {
+        "caption": 88,
+        "hook": 104
+      }
+    },
+    {
+      "id": "neutral-corporate",
+      "caption": "Helvetica Neue",
+      "display": "Helvetica Neue",
+      "mood": "sober, adult",
+      "case": "sentence",
+      "sizes": {
+        "caption": 50,
+        "hook": 58
+      }
+    },
+    {
+      "id": "investigative-mono",
+      "caption": "Menlo",
+      "display": "Menlo",
+      "mood": "document, evidence",
+      "case": "sentence",
+      "sizes": {
+        "caption": 50,
+        "hook": 60
+      }
+    },
+    {
+      "id": "heritage-display",
+      "caption": "Hoefler Text",
+      "display": "Didot",
+      "mood": "heritage, luxury brands",
+      "case": "sentence",
+      "sizes": {
+        "caption": 58,
+        "hook": 72
+      }
+    }
+  ],
+  "rules": [
+    "Captions: min 48 px at 1080 wide; hooks <= 7 words; never more than two typefaces in one video",
+    "Roman-script Telugu-English only (no Telugu glyphs needed); check words like 'cheppali' render with correct diacritics-free spelling",
+    "Outline or box always, so captions survive any background"
+  ]
+}

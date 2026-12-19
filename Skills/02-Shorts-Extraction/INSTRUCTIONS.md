@@ -1,0 +1,21 @@
+# Instructions: Shorts Extraction
+
+1. **Read the criteria.** Count, duration range, audience and selection criteria come from the user's message, `Inputs/User-Instructions/`, then `Config/settings.json` (`shorts.count`, `min_seconds`, `target_seconds`, `max_seconds`). If the user gave none and the defaults are unsuitable, ask once.
+2. **Shortlist from `analysis.json` moments** and the transcript. Prefer: a strong opening line, a statement with a concrete number or surprise, a complete mini-story, a clear lesson, an emotional or contrarian moment. Each short must stand alone: a viewer who has not seen the master must understand it.
+3. **Set the edges on real speech.** Start at the beginning of a transcript line (or its first word) and end at the end of a sentence, on a pause from `pauses.json`. One continuous stretch only: no joined parts, no reordering, no "hook moved to the front" unless the user explicitly asks for a cold open, in which case it is a separate, labelled short type.
+4. **Write each entry** into `Extracted-Shorts/shorts.json`: `id` (S1, S2…), `start`, `end`, `duration`, `transcript` (exact text between the edges), `context` (one sentence of what the viewer needs to know), `hook` (the opening line or a sharper on-screen hook that does not misquote), `reason`, `score`, `risks`.
+5. **Validate.** `python3 Skills/02-Shorts-Extraction/Scripts/validate_shorts.py Projects/<id>/Extracted-Shorts/shorts.json Projects/<id>/Analysis/transcript.json --pauses Projects/<id>/Analysis/pauses.json`. Fix every problem it lists (move an edge to the next pause, shorten, drop). Do not show a short that fails.
+6. **Record** each short: `mr.py record <id> shorts S1 --file <entry.json>` (or `--json`). Set state `Shorts extracted`, then `Awaiting shorts approval`.
+7. **Present Gate 1** as a short table (id, start-end, length, hook, reason, risk) plus the transcript of each. Ask for approve / change / reject per short.
+8. **On the user's answer:** `mr.py approve <id> shorts S1 S2` or `--all`; `mr.py reject <id> shorts S3 --reason "…"`. If the user changes a timestamp, update the record (this voids the old approval) and validate again. Only after approval, cut: rendering (skill 06) cuts clips with `cut_short.py`, snapped to pauses.
+
+<!-- business:v2 -->
+## Business content (v2)
+A good business short stands alone, makes one point and earns its length. Procedure:
+1. Run `python3 Skills/02-Shorts-Extraction/Scripts/find_moments.py <transcript> --pauses <pauses.json> --profile <content-profile.json> --min 20 --max 60 --out Analysis/moments.json`. It scores windows of whole sentences on: opening hook (number, contrast, question, surprise), self-containedness (no back-references), payoff at the end, figures, emotion, speaking density; penalises greetings, sponsor reads, mid-thought starts and cut-off endings. It is a **shortlist**: read every candidate in context.
+2. **Case studies**: use the spine map from skill 01. Good shorts are (a) a complete mini-arc (Problem -> Strategy -> Result), (b) the result with its cause, (c) a turning-point decision, (d) a single lesson with its evidence. Avoid windows that start in the middle of Strategy or end before the Result.
+3. **Podcasts**: a self-contained exchange: a question (or none) and an answer that makes sense cold. Prefer specific advice with a reason, a failure told with detail, a surprising opinion or number, a before/after. Reject answers that need the previous question, name-drop without a point, or hinge on "it depends" qualifications you would have to cut (see `References/Business-Playbook/07-podcast-editing.md`).
+4. **Check meaning survives the cut.** Read the clip on its own. Would a viewer who has not seen the video draw a false conclusion (a claim without its caveat, a quote without its context, causation implied)? If so, extend the window or reject it.
+5. Propose 3-8 per approved master section with: id, start, end, one-line hook (true to the clip), reason it works, who speaks, what the viewer needs to know, facts to confirm, suggested style(s) from skill 04, and any rights/sensitivity note (a guest's name, a legal claim, a sponsor).
+6. Length: 20-60 s; shorter for fact reels (15-35 s), longer for stories (up to 60 s). Do not stretch to fill.
+7. Gate 1: the user approves, edits times or rejects. Edits void only the changed clip's approval.

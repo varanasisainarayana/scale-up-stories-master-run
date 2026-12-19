@@ -1,0 +1,14 @@
+{
+  "name": "masterrun-graphics",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Number cards, logo cards and mock web pages for MasterRun, rendered with Remotion. Remotion needs a company licence for teams larger than 3 people: https://www.remotion.dev/license",
+  "scripts": { "studio": "remotion studio", "compositions": "remotion compositions src/index.ts" },
+  "dependencies": {
+    "@remotion/cli": "4.0.550",
+    "react": "19.2.0",
+    "react-dom": "19.2.0",
+    "remotion": "4.0.550"
+  },
+  "devDependencies": { "@types/react": "19.2.0", "typescript": "5.9.3" }
+}

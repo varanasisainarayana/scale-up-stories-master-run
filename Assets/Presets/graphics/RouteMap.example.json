@@ -1,0 +1,19 @@
+{
+  "title": "EXAMPLE: Expansion",
+  "connect": true,
+  "source": "EXAMPLE: replace with the real source",
+  "places": [
+    {
+      "name": "Hyderabad",
+      "lat": 17.38,
+      "lon": 78.48,
+      "year": "2015"
+    },
+    {
+      "name": "Dubai",
+      "lat": 25.2,
+      "lon": 55.27,
+      "year": "2019"
+    }
+  ]
+}

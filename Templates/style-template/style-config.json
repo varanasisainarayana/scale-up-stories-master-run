@@ -1,0 +1,127 @@
+{
+  "id": "{{ID}}",
+  "name": "{{NAME}}",
+  "version": 1,
+  "format": {
+    "aspect": "9:16",
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "crf": 18,
+    "reframe": "crop-center"
+  },
+  "typography": {
+    "font": "Helvetica Neue",
+    "caption_size": 50,
+    "weight": "regular",
+    "case": "none",
+    "outline": 2,
+    "shadow": 1,
+    "color": "#F2F4F7",
+    "highlight": "#F2F4F7",
+    "y_pct": 78,
+    "hook_scale": 0.85
+  },
+  "captions": {
+    "on": true,
+    "words_per_group": 6,
+    "highlight_keyword": false,
+    "animation": "none"
+  },
+  "editing": {
+    "cut_every_seconds": 0,
+    "zoom_pct": 0,
+    "zoom_mode": "none",
+    "transitions": [
+      "cut"
+    ],
+    "pace": "calm",
+    "open_on_speaker_seconds": 1.5,
+    "tighten_pauses": 0.7,
+    "tighten_to": 0.35
+  },
+  "broll": {
+    "enabled": true,
+    "max_cover_pct": 25,
+    "kinds": [
+      "number",
+      "chart",
+      "lesson"
+    ],
+    "layout": "card",
+    "first_seconds_clear": 2.0,
+    "last_seconds_clear": 2.0,
+    "stamp": {
+      "on": false
+    },
+    "rules": "Graphics only, as quiet cards; no stock footage. If nothing needs showing, show the speaker."
+  },
+  "audio": {
+    "music": "none",
+    "music_db": -30,
+    "duck_db": 0,
+    "music_arc": "flat",
+    "music_fade_in": 0.5,
+    "music_fade_out": 0.8,
+    "sfx": {
+      "on": false
+    },
+    "lufs": -14,
+    "true_peak_db": -1.5,
+    "voice_enhance": true
+  },
+  "visuals": {
+    "grade": {
+      "contrast": 1.02,
+      "saturation": 0.85,
+      "brightness": 0.0
+    },
+    "vignette": 0.0,
+    "grain": 0,
+    "letterbox_pct": 0,
+    "panel_color": "#181D22"
+  },
+  "graphics": {
+    "bg": "#101418",
+    "fg": "#E8EAED",
+    "muted": "#8A9096",
+    "accent": "#C9CED6",
+    "positive": "#7BC9A6",
+    "negative": "#E39A8F",
+    "panel": "#181D22",
+    "serif": false
+  },
+  "branding": {
+    "logo": null,
+    "watermark": null,
+    "accent": "#C9CED6",
+    "note": "No logos or watermarks on videos: account profile pictures carry identity."
+  },
+  "intro_outro": {
+    "hook_text": true,
+    "hook_seconds": 1.8,
+    "hook_y_pct": 11,
+    "cta_text": "",
+    "cta_seconds": 0
+  },
+  "fit": {
+    "categories": [
+      "business_lesson"
+    ],
+    "tones": [
+      "instructional"
+    ],
+    "speaker_modes": [
+      "presenter"
+    ],
+    "duration": [
+      25,
+      55
+    ],
+    "needs": [],
+    "summary": "{{NAME}}: write one sentence saying what this style is for."
+  },
+  "restrictions": [
+    "write at least one thing this style must never do"
+  ]
+}

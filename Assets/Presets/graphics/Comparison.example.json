@@ -1,0 +1,14 @@
+{
+  "title": "EXAMPLE: Revenue FY24",
+  "unit": "Rs crore",
+  "a": {
+    "label": "A",
+    "value": 120
+  },
+  "b": {
+    "label": "B",
+    "value": 180
+  },
+  "decimals": 0,
+  "source": "EXAMPLE: replace with the real source"
+}

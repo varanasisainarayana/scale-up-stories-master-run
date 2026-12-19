@@ -1,0 +1,15 @@
+{
+  "url": "example.com/pricing",
+  "title": "EXAMPLE: Pricing",
+  "source": "EXAMPLE: redrawn from the public page; figures as published",
+  "rows": [
+    {
+      "label": "Starter",
+      "value": "$9"
+    },
+    {
+      "label": "Team",
+      "value": "$29"
+    }
+  ]
+}

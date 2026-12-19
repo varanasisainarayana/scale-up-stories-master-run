@@ -1,0 +1,22 @@
+# Never commit media, credentials or machine state
+.DS_Store
+Inputs/Master-Videos/*
+Inputs/Case-Studies/*
+Inputs/Scripts/*
+References/Reference-Videos/*
+Assets/Stock-Footage/*
+Assets/B-Rolls/*
+Assets/Generated-Assets/*
+Projects/*/
+Logs/*
+Publishing/Credentials/*.local.*
+Publishing/Accounts/*.json
+Publishing/Schedules/*.json
+Publishing/Publishing-History/*.jsonl
+Config/local.json
+.env
+node_modules/
+*.log
+!.gitkeep
+!README.md
+.venv/

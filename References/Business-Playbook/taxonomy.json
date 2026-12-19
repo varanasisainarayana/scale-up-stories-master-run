@@ -1,0 +1,21 @@
+{
+  "_comment": "Single source of truth for content categories and tones. Read by classify_content.py, recommend_style.py and validate_style.py.",
+  "categories": {
+    "business_case_study": "Business case study",
+    "company_success_failure": "Company success or failure story",
+    "startup_journey": "Startup and entrepreneurial journey",
+    "business_model": "Business model and revenue strategy",
+    "marketing_branding": "Marketing and branding strategy",
+    "founder_story": "Founder and CEO story",
+    "podcast_interview": "Business podcast or interview",
+    "industry_analysis": "Industry and market analysis",
+    "financial_insight": "Financial and business insight",
+    "business_lesson": "Business lesson and education",
+    "business_fact": "Interesting business fact or statistic",
+    "corporate_history": "Corporate history and transformation"
+  },
+  "tones": ["emotional", "analytical", "instructional", "investigative", "conversational", "inspirational"],
+  "speaker_modes": ["presenter", "podcast"],
+  "sfx_kinds": ["whoosh_soft", "whoosh_fast", "impact_low", "impact_hit", "tick", "pop", "riser", "swell", "room_tone"],
+  "music_categories": ["cinematic", "documentary", "corporate", "inspirational", "podcast", "suspense", "upbeat", "none"]
+}

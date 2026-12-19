@@ -1,0 +1,16 @@
+{
+  "title": "EXAMPLE: Market share",
+  "other_label": "Others",
+  "decimals": 0,
+  "source": "EXAMPLE: replace with the real source",
+  "parts": [
+    {
+      "label": "Leader",
+      "value": 45
+    },
+    {
+      "label": "Challenger",
+      "value": 25
+    }
+  ]
+}

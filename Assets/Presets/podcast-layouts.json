@@ -1,0 +1,73 @@
+{
+  "_note": "Framing presets for plan.framing keyframes {start,end,x_pct,zoom_pct}. x_pct is the horizontal crop centre (0 left, 100 right). Positions come from looking at a contact sheet: do not guess where people sit.",
+  "layouts": {
+    "single-presenter": {
+      "description": "One person centred; light push on emphasis",
+      "keyframes": [
+        {
+          "x_pct": 50,
+          "zoom_pct": 0
+        }
+      ],
+      "use_with": [
+        "Style-04",
+        "Style-05",
+        "Style-08"
+      ]
+    },
+    "two-shot-switch": {
+      "description": "One wide camera, two people left/right; cut to the active speaker; hold >= 1.5 s; interjections stay on the main speaker",
+      "keyframes": [
+        {
+          "speaker": "A",
+          "x_pct": 28,
+          "zoom_pct": 0
+        },
+        {
+          "speaker": "B",
+          "x_pct": 72,
+          "zoom_pct": 0
+        }
+      ],
+      "min_hold_seconds": 1.5,
+      "use_with": [
+        "Style-05",
+        "Style-06"
+      ]
+    },
+    "two-shot-punch": {
+      "description": "As two-shot-switch with a 6-10% punch-in on the emphasised sentence",
+      "keyframes": [
+        {
+          "speaker": "A",
+          "x_pct": 28,
+          "zoom_pct": 8
+        },
+        {
+          "speaker": "B",
+          "x_pct": 72,
+          "zoom_pct": 8
+        }
+      ],
+      "min_hold_seconds": 1.8,
+      "use_with": [
+        "Style-06"
+      ]
+    },
+    "split-stack": {
+      "description": "Both people visible in a stacked pair for a rapid exchange; at most once per clip (needs two separate crops; not built into the renderer yet: do it as two framing segments)",
+      "status": "manual",
+      "use_with": [
+        "Style-06"
+      ]
+    },
+    "graphic-over-speaker": {
+      "description": "Graphic top, active speaker bottom: B-roll layout split",
+      "use_with": [
+        "Style-03",
+        "Style-07"
+      ]
+    }
+  },
+  "speaker_detection": "Not built in. The agent writes keyframes from the transcript's question/answer turns, a contact sheet and the user's note of who is who. State this limit to the user."
+}

@@ -1,0 +1,21 @@
+{
+  "title": "EXAMPLE: Monthly sales",
+  "unit": "Rs lakh",
+  "tone": "growth",
+  "decimals": 0,
+  "source": "EXAMPLE: replace with the real source",
+  "items": [
+    {
+      "label": "Jan",
+      "value": 10
+    },
+    {
+      "label": "Feb",
+      "value": 12
+    },
+    {
+      "label": "Mar",
+      "value": 14
+    }
+  ]
+}

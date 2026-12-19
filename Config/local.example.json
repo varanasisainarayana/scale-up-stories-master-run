@@ -1,0 +1,6 @@
+{
+  "_comment": "Copy to Config/local.json and edit. Only this Mac's choices go here; no secrets.",
+  "transcription": { "model_path": "~/.whisper-models/ggml-large-v3.bin" },
+  "publishing": { "default_timezone": "Asia/Kolkata" },
+  "capabilities": { "chrome": "granted", "desktop_control": "ask", "mcp": [] }
+}

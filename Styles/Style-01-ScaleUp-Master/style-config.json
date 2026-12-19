@@ -1,0 +1,224 @@
+{
+  "id": "Style-01-ScaleUp-Master",
+  "name": "ScaleUp Master (presenter case study)",
+  "version": 2,
+  "source": "Measured from the owner's own edits: Amazon Ergo (60.5 s), Marsh IPL vs PSL (91.6 s), Marvel vs Sony (86.1 s). See References/User-Reference-Edits/MASTER-STYLE-SPEC.md.",
+  "minimal_overlays": true,
+  "minimal_note": "One label at a time: no captions under the title hook; a stamp replaces the chip, pill and tag on its beat; a logo plate replaces a pill on the presenter.",
+  "format": {
+    "aspect": "9:16",
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "crf": 18,
+    "maxrate_mbps": 16,
+    "reframe": "crop-center"
+  },
+  "typography": {
+    "font": "Helvetica Neue",
+    "font_note": "The edits use a heavy grotesk close to Inter Bold. Inter is not installed; put Inter-Bold.ttf in Fonts/ and set font to Inter to match exactly.",
+    "caption_size": 58,
+    "weight": "bold",
+    "case": "none",
+    "outline": 0,
+    "shadow": 3,
+    "color": "#FFFFFF",
+    "highlight": "#E8202A",
+    "number_color": "#E8202A",
+    "y_pct": 71.5,
+    "chip_font": "Helvetica Neue",
+    "chip_size": 24,
+    "chip_x": 44,
+    "chip_y": 250,
+    "pill_font": "Helvetica Neue",
+    "pill_size": 28,
+    "tag_size": 32,
+    "tag_y_pct": 82,
+    "tag_accent": "#7AC943",
+    "scrim": {
+      "on": true,
+      "alpha": 0.55,
+      "height_pct": 16
+    }
+  },
+  "captions": {
+    "on": true,
+    "words_per_group": 3,
+    "highlight_keyword": true,
+    "animation": "none"
+  },
+  "editing": {
+    "cut_every_seconds": 2.2,
+    "zoom_pct": 7,
+    "zoom_mode": "alternate",
+    "transitions": [
+      "cut"
+    ],
+    "pace": "fast-evidence",
+    "open_on_speaker_seconds": 0,
+    "tighten_pauses": 0.25,
+    "tighten_to": 0.08,
+    "presenter_beat_seconds": [
+      0.5,
+      3.0
+    ],
+    "broll_beat_seconds": [
+      0.3,
+      3.0
+    ],
+    "card_seconds": [
+      3.0,
+      7.0
+    ],
+    "montage_beat_seconds": [
+      0.2,
+      0.7
+    ]
+  },
+  "broll": {
+    "enabled": true,
+    "min_cover_pct": 50,
+    "max_cover_pct": 66,
+    "kinds": [
+      "press-photo",
+      "broadcast-still",
+      "film-or-trailer-frame",
+      "archive",
+      "page-screenshot",
+      "logo",
+      "product-photo",
+      "light-card",
+      "ai-atmosphere"
+    ],
+    "layout": "full-screen",
+    "first_seconds_clear": 1.0,
+    "last_seconds_clear": 2.5,
+    "still_push_pct": 6,
+    "dim_under_text": 0.28,
+    "stamp": {
+      "on": true,
+      "font": "Helvetica Neue",
+      "size": 112,
+      "upper": true,
+      "color": "#FFFFFF",
+      "accent": "#E8202A"
+    },
+    "rules": "Every claim is shown, not just said: the real thing (photo, broadcast still, film frame, page screenshot, logo plate), a light data card for numbers, an AI atmosphere only for mood. Cut back to the presenter between claims. Each full-screen picture carries a source chip top-left (WHAT \u00b7 WHERE/WHEN). Numbers said aloud are stamped big in white with the money word in red, often with a red label pill above.",
+    "target_cover_pct": 60
+  },
+  "audio": {
+    "music": "documentary",
+    "music_db": -18,
+    "duck_db": 6,
+    "music_arc": "flat",
+    "music_fade_in": 0.2,
+    "music_fade_out": 0.8,
+    "music_note": "All three edits carry a quiet music bed under the voice the whole way (quietest moments -34 to -40 dBFS, voice around -17). The tracks themselves are unknown: add the ones you use to Assets/Audio/Music/catalog.json.",
+    "sfx": {
+      "on": false,
+      "note": "No consistent whooshes on cuts were measured (only 7-18% of cuts had a transient)."
+    },
+    "lufs": -14,
+    "true_peak_db": -1.5,
+    "voice_enhance": true
+  },
+  "visuals": {
+    "grade": {
+      "contrast": 1.03,
+      "saturation": 1.03,
+      "brightness": 0.0,
+      "sharpen": 0.2
+    },
+    "vignette": 0.0,
+    "grain": 0,
+    "letterbox_pct": 0,
+    "panel_color": "#EFEEEA"
+  },
+  "graphics": {
+    "bg": "#EFEEEA",
+    "fg": "#111111",
+    "muted": "#7A7A76",
+    "accent": "#E8202A",
+    "positive": "#1FA34A",
+    "negative": "#E8202A",
+    "panel": "#FFFFFF",
+    "serif": false,
+    "font": "Helvetica Neue, Arial, sans-serif",
+    "layout": "house"
+  },
+  "pills": {
+    "red": "#E8202A",
+    "green": "#1FA34A",
+    "blue": "#1F5FD1",
+    "black": "#111111",
+    "orange": "#F39200"
+  },
+  "branding": {
+    "logo": null,
+    "watermark": null,
+    "accent": "#E8202A",
+    "note": "No channel logo or watermark on the video. The only identity is the end card's account handle (text)."
+  },
+  "intro_outro": {
+    "hook_text": true,
+    "hook_mode": "title",
+    "hook_seconds": 1.6,
+    "hook_y_pct": 50,
+    "hook_size": 100,
+    "hook_accent": "#E8202A",
+    "cta_text": "",
+    "cta_seconds": 0,
+    "end_card": {
+      "on": true,
+      "seconds": 2.0,
+      "follow_text": "Follow",
+      "follow_font": "Menlo",
+      "follow_color": "#D9A441",
+      "handle_font": "Georgia",
+      "handle_size": 62,
+      "handle_color": "#FFFFFF",
+      "y_pct": 47
+    }
+  },
+  "fit": {
+    "categories": [
+      "business_case_study",
+      "company_success_failure",
+      "startup_journey",
+      "business_model",
+      "marketing_branding",
+      "founder_story",
+      "industry_analysis",
+      "financial_insight",
+      "business_lesson",
+      "business_fact",
+      "corporate_history"
+    ],
+    "tones": [
+      "analytical",
+      "conversational",
+      "investigative",
+      "emotional",
+      "inspirational"
+    ],
+    "speaker_modes": [
+      "presenter"
+    ],
+    "duration": [
+      35,
+      95
+    ],
+    "needs": [
+      "broll",
+      "graphics"
+    ],
+    "summary": "The ScaleUp house look: you on camera in short beats, every claim shown with the real thing, chips, stamped numbers, light cards and an A/B recap."
+  },
+  "restrictions": [
+    "every full-screen picture of a real thing carries a source chip and its source URL is in the asset log",
+    "a stamped or carded number must be said in the clip and checked; reported figures get an asterisk note",
+    "logos only as evidence of the company being talked about, on the white plate, never as decoration",
+    "AI images only for mood (cities, servers, money, light), never as proof of a real person, product, event or document",
+    "B-roll from the web is used only after the owner allowed web search for this project and approved the B-roll list"
+  ]
+}

@@ -1,0 +1,19 @@
+# Instructions: Reference Analysis
+
+1. **Locate.** List `References/Reference-Videos/`. For a link: ask the user to confirm downloading it (name the file, source, approximate size) before `yt-dlp`; save into `References/Reference-Videos/`. Never edit the originals.
+2. **Measure.** `python3 Skills/03-Reference-Analysis/Scripts/ref_scan.py <video> References/Reference-Videos/<name>-scan --every 2` → `measures.json` (aspect, fps, duration, cuts per minute and times, loudness, brightness, saturation) and contact sheets `sheet-N.jpg`.
+3. **Read the sheets.** Open each sheet image and describe, per 10-20 s stretch: framing and distance of the speaker; caption position, size, font feel, case, colours, highlight rule, animation; B-roll kinds (stock footage, screenshots, number cards, logos, AI scenes), how long each stays, whether it is full screen or a card; text stamped on B-roll; transitions you can infer from cut times; colour grade; the first 3 seconds (hook) and the last 3 (ending).
+4. **Sound.** From `measures.json` loudness and what you can tell: presence of music under voice, sound effects at cuts. If you cannot hear (you cannot play audio), say "audio not assessed beyond loudness" and ask the user for their notes.
+5. **Write** `analysis.md` (readable) and `analysis.json` (see `OUTPUT_SCHEMA.md`), keeping `measured` and `observed` apart, and a short `principles` list: transferable rules, not copies ("something new on screen every 1-3 s", "the key word of each caption line is the accent colour").
+6. **Flag** anything copyrighted you saw (clips, music, logos). They stay as notes; none enters `Assets/`.
+7. **Hand over** to skill 04 with the analysis path. Ask the user to confirm the reading ("Is this what you like about it?") if their intent is unclear.
+
+<!-- business:v2 -->
+## Business content (v2)
+When the user supplies a reference video (a creator, a documentary, a podcast clip): learn *principles*, never copy footage or branding. Describe the reference along the same dimensions the style library is built on, so a style can be derived or compared:
+pace (cut every N seconds), camera (static / push / alternating punch-ins), pause handling, caption size, case, grouping and motion, caption box, B-roll layout (full / split / card) and amount, music type and level, sound-effect density, grade (desaturated / natural / vivid, grain), graphics theme (light/dark), end card, hook weight, plus the *structure* (how it opens, where numbers appear, how it ends) and the *audience promise*.
+Then: (1) `python3 Skills/04-Style-Management/Scripts/variation_report.py` shows which existing style it is closest to; (2) say which parts transfer and which depend on resources the user lacks (original footage, licensed archive, a presenter); (3) if it deserves a new style, hand to skill 04 with the structural dimensions that differ from every existing style (must be at least 5). Refuse to clone a specific creator's look wholesale; offer principles and a differentiated version.
+Public patterns noted in research (`References/Business-Playbook/README.md`): long-form business podcasts often run a separate clips channel with per-platform edits; case-study channels rely on archival plus clean data graphics; fast-fact reels use constant visual events. Treat these as hypotheses to test with analytics, not rules.
+
+## The user's own reference edits
+Five of the user's finished edits have been analysed in `References/User-Reference-Edits/` (see `SYNTHESIS.md`); styles 11 and 12 come from them. When the user adds more of their own edits, repeat: `ref_scan.py` for measures and contact sheets, read the frames, write one file per video, update `SYNTHESIS.md`, and run `variation_report.py` before adding a style. Say what cannot be told from pictures (music, sound effects, exact fonts) and ask.
