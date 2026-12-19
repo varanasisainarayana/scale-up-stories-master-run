@@ -35,7 +35,7 @@ Open `MasterRun` in Claude Code. Claude reads `CLAUDE.md` and `MASTER_PROMPT.md`
 2. Give each account its style (one style per account): `python3 Skills/08-Content-Distribution/Scripts/account_styles.py set <Style-id> --all` (see `Publishing/Account-Style-Mapping/README.md`).
 3. Store secrets in the macOS Keychain (typed hidden): `python3 Integrations/Tools/mr.py secret set <name>` for the names in your account file. Details and where to get each value: `Publishing/Credentials/README.md`.
 4. YouTube sign-in: `python3 Skills/09-Scheduling-Publishing/Scripts/connect_youtube.py <account_id>` (opens your browser).
-5. Instagram: a Business or Creator account, a Meta developer app, a long-lived access token and the account's `ig_user_id`.
+5. Credentials (private, never in git): `cp .env.example .env`, `chmod 600 .env`, put the Meta access token in `META_ACCESS_TOKEN=`, save the Google OAuth client JSON as `Publishing/Credentials/youtube_client_secret.json`, then connect each YouTube channel once with `connect_youtube.py <account_id>`. Check with `mr.py secret status`. Details: `Publishing/Credentials/README.md`.
 Until a post has gone out successfully as a test, treat the publishing path as unproven.
 
 ## 5. Add your material and run

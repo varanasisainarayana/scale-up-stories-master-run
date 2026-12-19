@@ -430,5 +430,41 @@ class OneShortPerAccount(unittest.TestCase):
         r = run(S / "08-Content-Distribution/Scripts/account_styles.py", "set", "Style-99-None", "ig-a", env=self.env); self.assertNotEqual(r.returncode, 0)
 
 
+class EnvSecrets(unittest.TestCase):
+    """The two private things (one Meta token, one Google client JSON) come from .env; scripts never print them."""
+    def setUp(self):
+        d = Path(tempfile.mkdtemp()); self.d = d
+        self.env = {k: v for k, v in os.environ.items() if not k.startswith("MR_SECRET_") and k not in ("META_ACCESS_TOKEN", "YOUTUBE_CLIENT_SECRET_FILE")}
+        self.env["MASTERRUN_ROOT"] = str(d)
+        for sub in ("Projects", "Logs", "Config", "Publishing/Accounts", "Publishing/Credentials"): (d / sub).mkdir(parents=True)
+        (d / "Config/settings.json").write_text("{}")
+    def get(self, name): return run(ROOT / "Integrations/Tools/mr.py", "secret", "get", name, env=self.env)
+    def test_meta_token_youtube_json_and_channel_login(self):
+        (self.d / ".env").write_text("# private\nMETA_ACCESS_TOKEN='EAAtest123'\nYOUTUBE_REFRESH_TOKEN_YT_SNAP=rt-1\nINSTAGRAM_ACCESS_TOKEN_IG_B=special\n")
+        (self.d / "Publishing/Credentials/youtube_client_secret.json").write_text(json.dumps({"installed": {"client_id": "cid.apps", "client_secret": "csec"}}))
+        self.assertEqual(self.get("instagram:ig-a:access-token").stdout.strip(), "EAAtest123")      # shared Meta token
+        self.assertEqual(self.get("instagram:ig-b:access-token").stdout.strip(), "special")         # per-account override
+        self.assertEqual(self.get("youtube:yt-anything:client-id").stdout.strip(), "cid.apps")
+        self.assertEqual(self.get("youtube:yt-anything:client-secret").stdout.strip(), "csec")
+        self.assertEqual(self.get("youtube:yt-snap:refresh-token").stdout.strip(), "rt-1")
+        self.assertNotEqual(self.get("youtube:yt-other:refresh-token").returncode, 0)
+        r = run(ROOT / "Integrations/Tools/mr.py", "secret", "has", "instagram:ig-a:access-token", env=self.env)
+        self.assertIn("yes (.env", r.stdout); self.assertNotIn("EAAtest123", r.stdout)
+    def test_env_write_is_private_and_replaces(self):
+        sys_env = dict(os.environ); os.environ["MASTERRUN_ROOT"] = str(self.d)
+        try:
+            m = load(ROOT / "Integrations/Tools/mr.py", "mr_env")
+            m.env_write("YOUTUBE_REFRESH_TOKEN_YT_A", "one"); m.env_write("YOUTUBE_REFRESH_TOKEN_YT_A", "two")
+            txt = (self.d / ".env").read_text(); self.assertEqual(txt.count("YOUTUBE_REFRESH_TOKEN_YT_A"), 1); self.assertIn("=two", txt)
+            self.assertEqual((self.d / ".env").stat().st_mode & 0o777, 0o600)
+        finally:
+            os.environ.clear(); os.environ.update(sys_env)
+    def test_status_lists_missing_without_values(self):
+        (self.d / "Publishing/Accounts/ig-a.json").write_text(json.dumps({"account_id": "ig-a", "platform": "instagram", "auth": {"keychain": {"access_token": "instagram:ig-a:access-token"}}}))
+        (self.d / ".env").write_text("META_ACCESS_TOKEN=secretvalue\n")
+        r = run(ROOT / "Integrations/Tools/mr.py", "secret", "status", env=self.env)
+        self.assertIn("instagram: 1 of 1", r.stdout); self.assertNotIn("secretvalue", r.stdout)
+
+
 if __name__ == "__main__":
     unittest.main()

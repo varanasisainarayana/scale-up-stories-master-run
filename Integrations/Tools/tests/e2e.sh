@@ -6,7 +6,7 @@ set -euo pipefail
 SRC="$(cd "$(dirname "$0")/../../.." && pwd)"
 W="$(mktemp -d /tmp/masterrun-e2e.XXXXXX)"; export MASTERRUN_ROOT="$W/MasterRun"
 trap '[ "${1:-}" = keep ] || rm -rf "$W"' EXIT
-rsync -a --exclude node_modules --exclude Projects --exclude Logs --exclude .git --exclude .venv --exclude "Publishing/Accounts/*.json" --exclude Config/local.json "$SRC/" "$MASTERRUN_ROOT/"
+rsync -a --exclude node_modules --exclude Projects --exclude Logs --exclude .git --exclude .venv --exclude "Publishing/Accounts/*.json" --exclude Config/local.json --exclude .env --exclude "Publishing/Credentials/*.json" "$SRC/" "$MASTERRUN_ROOT/"
 mkdir -p "$MASTERRUN_ROOT"/{Projects,Logs}
 cd "$MASTERRUN_ROOT"
 MR="python3 Integrations/Tools/mr.py"; S=Skills

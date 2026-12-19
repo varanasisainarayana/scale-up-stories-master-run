@@ -20,7 +20,8 @@ so the AI agent never edits those files by hand. Standard library only (Python 3
   mr.py asset-log <project> --name N --source URL --licence L [--path P]
   mr.py permission grant|revoke|check|list <project> [<tool>] [--note TEXT]   the owner's yes for an outside tool, per project
         tools: chrome-web (search and save web pictures), canva-ai (AI mood images), stock-api, blender, font-download, app:<name>, mcp:<name>
-  mr.py secret set|has|get|delete <name>        macOS Keychain (service "MasterRun"); `get` is for scripts only
+  mr.py secret status                           which account credentials are found (.env, YouTube client JSON, Keychain), never the values
+  mr.py secret set|has|get|delete <name>        `set` writes .env (or --keychain); `get` is for scripts only
   mr.py log "<message>" [--level L] [--project P]
   mr.py schedule-status                         what is scheduled, from Publishing/Schedules/
 """
@@ -315,31 +316,102 @@ def keychain(args: list[str], stdin: str | None = None) -> subprocess.CompletedP
     return subprocess.run(["security", *args], capture_output=True, text=True, input=stdin)
 
 
-def secret(action: str, name: str) -> None:
-    env = os.environ.get("MR_SECRET_" + re.sub(r"\W", "_", name).upper())
+ENV_FILE = ROOT / ".env"
+YT_JSON_DEFAULT = "Publishing/Credentials/youtube_client_secret.json"
+
+
+def dotenv() -> dict:
+    """KEY=VALUE lines of MasterRun's private .env (git-ignored). Comments and blank lines are skipped; quotes are removed."""
+    out = {}
+    if ENV_FILE.is_file():
+        for line in ENV_FILE.read_text().splitlines():
+            line = line.strip()
+            if not line or line.startswith("#") or "=" not in line: continue
+            k, v = line.split("=", 1); v = v.strip()
+            if len(v) >= 2 and v[0] == v[-1] and v[0] in "\"'": v = v[1:-1]
+            out[k.strip()] = v
+    return out
+
+
+def env_write(key: str, value: str) -> None:
+    """Set KEY=value in .env (created with owner-only permissions), replacing an existing line."""
+    lines = ENV_FILE.read_text().splitlines() if ENV_FILE.is_file() else []
+    lines = [l for l in lines if not l.strip().startswith(key + "=")] + [f"{key}={value}"]
+    ENV_FILE.write_text("\n".join(lines) + "\n"); os.chmod(ENV_FILE, 0o600)
+
+
+def env_key(s: str) -> str:
+    return re.sub(r"\W", "_", s).upper()
+
+
+def secret_lookup(name: str) -> tuple[str | None, str]:
+    """(value, where) for a secret name used in account files. Order: process environment, .env, the YouTube client JSON, the Keychain.
+    Friendly .env names: META_ACCESS_TOKEN (every Instagram account, unless INSTAGRAM_ACCESS_TOKEN_<ACCOUNT> is set),
+    YOUTUBE_CLIENT_SECRET_FILE (the Google OAuth client JSON; default Publishing/Credentials/youtube_client_secret.json),
+    YOUTUBE_REFRESH_TOKEN_<ACCOUNT> (written by connect_youtube.py), PEXELS_API_KEY, PIXABAY_API_KEY, or MR_SECRET_<NAME> for anything."""
+    de = dotenv(); get = lambda k: os.environ.get(k) or de.get(k)
+    v = get("MR_SECRET_" + env_key(name))
+    if v: return v, "environment/.env"
+    parts = name.split(":")
+    if len(parts) == 3 and parts[0] == "instagram" and parts[2] == "access-token":
+        v = get("INSTAGRAM_ACCESS_TOKEN_" + env_key(parts[1])) or get("META_ACCESS_TOKEN")
+        if v: return v, ".env (Meta access token)"
+    if len(parts) == 3 and parts[0] == "youtube" and parts[2] in ("client-id", "client-secret"):
+        f = Path(get("YOUTUBE_CLIENT_SECRET_FILE") or YT_JSON_DEFAULT).expanduser()
+        f = f if f.is_absolute() else ROOT / f
+        if f.is_file():
+            try:
+                j = json.loads(f.read_text()); c = j.get("installed") or j.get("web") or j
+                v = c.get("client_id" if parts[2] == "client-id" else "client_secret")
+                if v: return v, "YouTube client JSON"
+            except Exception:
+                pass
+    if len(parts) == 3 and parts[0] == "youtube" and parts[2] == "refresh-token":
+        v = get("YOUTUBE_REFRESH_TOKEN_" + env_key(parts[1]))
+        if v: return v, ".env (channel login)"
+    if len(parts) == 2 and parts[1] == "api-key":
+        v = get(env_key(parts[0]) + "_API_KEY")
+        if v: return v, ".env"
+    r = keychain(["find-generic-password", "-s", KEYCHAIN_SERVICE, "-a", name, "-w"])
+    if r.returncode == 0 and r.stdout.strip(): return r.stdout.strip(), "Keychain"
+    return None, ""
+
+
+def secret(action: str, name: str, store: str = "env") -> None:
     if action == "has":
-        ok = bool(env) or keychain(["find-generic-password", "-s", KEYCHAIN_SERVICE, "-a", name]).returncode == 0
-        print("yes" if ok else "no")
-        sys.exit(0 if ok else 1)
-    if action == "get":
-        if env:
-            print(env)
-            return
-        r = keychain(["find-generic-password", "-s", KEYCHAIN_SERVICE, "-a", name, "-w"])
-        if r.returncode:
-            die(f"secret '{name}' is not set. Run: mr.py secret set {name}")
-        print(r.stdout.strip())
+        v, where = secret_lookup(name)
+        print(f"yes ({where})" if v else "no")
+        sys.exit(0 if v else 1)
+    if action == "get":                                   # for scripts only; never shown to the user
+        v, _ = secret_lookup(name)
+        if not v: die(f"secret '{name}' is not set. See .env.example (or: mr.py secret set {name})")
+        print(v)
     elif action == "set":
-        value = getpass.getpass(f"Value for {name} (hidden, goes to the Keychain only): ")
-        if not value:
-            die("empty value, nothing saved")
-        r = keychain(["add-generic-password", "-U", "-s", KEYCHAIN_SERVICE, "-a", name, "-w", value])
-        if r.returncode:
-            die(r.stderr.strip() or "Keychain refused the value")
-        print(f"saved '{name}' in the Keychain (service {KEYCHAIN_SERVICE})")
+        value = getpass.getpass(f"Value for {name} (hidden): ")
+        if not value: die("empty value, nothing saved")
+        if store == "keychain":
+            r = keychain(["add-generic-password", "-U", "-s", KEYCHAIN_SERVICE, "-a", name, "-w", value])
+            if r.returncode: die(r.stderr.strip() or "Keychain refused the value")
+            print(f"saved '{name}' in the Keychain (service {KEYCHAIN_SERVICE})")
+        else:
+            env_write("MR_SECRET_" + env_key(name), value); print(f"saved '{name}' in .env (private, not in git)")
     elif action == "delete":
         r = keychain(["delete-generic-password", "-s", KEYCHAIN_SERVICE, "-a", name])
-        print("deleted" if r.returncode == 0 else "not found")
+        print("deleted from the Keychain" if r.returncode == 0 else "not in the Keychain (edit .env to remove a value there)")
+    elif action == "status":
+        accts = sorted((ROOT / "Publishing/Accounts").glob("*.json"))
+        rows = []
+        for f in accts:
+            a = json.loads(f.read_text())
+            for k, n in (a.get("auth", {}).get("keychain", {}) or {}).items():
+                v, where = secret_lookup(n); rows.append((a["platform"], a["account_id"], k, where if v else "MISSING"))
+        for plat in ("instagram", "youtube"):
+            sub = [r for r in rows if r[0] == plat]
+            if not sub: continue
+            print(f"{plat}: {sum(1 for r in sub if r[3] != 'MISSING')} of {len(sub)} credentials found")
+            for r in sub:
+                if r[3] == "MISSING": print(f"  missing {r[1]} {r[2]}")
+        if ENV_FILE.is_file() and ENV_FILE.stat().st_mode & 0o077: print("warning: .env can be read by other users on this Mac: chmod 600 .env")
 
 
 # ---------------------------------------------------------------- doctor
@@ -388,6 +460,12 @@ def doctor(as_json: bool) -> int:
     add("publishing", "scheduler job (launchd)", Path(os.path.expanduser("~/Library/LaunchAgents/com.masterrun.publisher.plist")).exists(),
         "installed" if Path(os.path.expanduser("~/Library/LaunchAgents/com.masterrun.publisher.plist")).exists() else "not installed",
         "needed only for scheduled posts", "python3 Skills/09-Scheduling-Publishing/Scripts/install_scheduler.py (asks your approval first)")
+    found = total = 0
+    for f in sorted((ROOT / "Publishing/Accounts").glob("*.json")):
+        for nm in (json.loads(f.read_text()).get("auth", {}).get("keychain", {}) or {}).values():
+            total += 1; found += bool(secret_lookup(nm)[0])
+    add("publishing", "account credentials", total > 0 and found == total, f"{found} of {total} found (.env / YouTube JSON / Keychain)",
+        "needed only for live posting", "cp .env.example .env, add META_ACCESS_TOKEN and the YouTube client JSON (Publishing/Credentials/README.md); mr.py secret status")
     add("publishing", "accounts configured", any((ROOT / "Publishing/Accounts").glob("*.json")), f"{len(list((ROOT / 'Publishing/Accounts').glob('*.json')))} account file(s)",
         "needed before distribution", "copy a template from Publishing/Accounts/templates/ and fill it in")
     add("disk", "free disk space (GB)", shutil.disk_usage(ROOT).free / 1e9 > 10, f"{shutil.disk_usage(ROOT).free / 1e9:.0f} GB free", "10 GB or more", "free some space")
@@ -455,7 +533,8 @@ def main(argv: list[str] | None = None) -> None:
     s = sub.add_parser("ledger"); s.add_argument("--task")
     s = sub.add_parser("asset-log"); s.add_argument("project"); s.add_argument("--name", required=True)
     s.add_argument("--source", required=True); s.add_argument("--licence", required=True); s.add_argument("--path", default="")
-    s = sub.add_parser("secret"); s.add_argument("action", choices=["set", "has", "get", "delete"]); s.add_argument("name")
+    s = sub.add_parser("secret"); s.add_argument("action", choices=["set", "has", "get", "delete", "status"]); s.add_argument("name", nargs="?", default="")
+    s.add_argument("--keychain", action="store_true", help="set: save in the macOS Keychain instead of .env")
     s = sub.add_parser("log"); s.add_argument("message"); s.add_argument("--level", default="info"); s.add_argument("--project")
     sub.add_parser("schedule-status")
     s = sub.add_parser("permission"); s.add_argument("action", choices=["grant", "revoke", "check", "list"]); s.add_argument("project"); s.add_argument("tool", nargs="?")
@@ -521,7 +600,8 @@ def main(argv: list[str] | None = None) -> None:
         write_json(p, rows)
         print(f"logged asset '{a.name}'")
     elif a.cmd == "secret":
-        secret(a.action, a.name)
+        if a.action != "status" and not a.name: die("name the secret, e.g. instagram:ig-main:access-token")
+        secret(a.action, a.name, "keychain" if a.keychain else "env")
     elif a.cmd == "log":
         log(a.message, a.level, a.project)
     elif a.cmd == "schedule-status":

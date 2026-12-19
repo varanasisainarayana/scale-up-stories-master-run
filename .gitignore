@@ -15,6 +15,10 @@ Publishing/Schedules/*.json
 Publishing/Publishing-History/*.jsonl
 Config/local.json
 .env
+.env.*
+!.env.example
+Publishing/Credentials/*.json
+client_secret*.json
 node_modules/
 *.log
 !.gitkeep

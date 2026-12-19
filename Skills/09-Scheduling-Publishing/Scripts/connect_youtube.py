@@ -3,7 +3,8 @@
 
   connect_youtube.py <account_id>
 
-Needs the Keychain entries youtube:<account_id>:client-id and :client-secret first (a Google OAuth *Desktop* client; see Publishing/Credentials/README.md).
+Needs the Google OAuth *Desktop* client JSON first: put it at Publishing/Credentials/youtube_client_secret.json, or set YOUTUBE_CLIENT_SECRET_FILE
+in .env (see .env.example). The channel's login (refresh token) is saved in .env as YOUTUBE_REFRESH_TOKEN_<ACCOUNT>.
 Scopes: youtube.upload, youtube.readonly, yt-analytics.readonly. NOT yet run against Google on this Mac.
 """
 import base64, hashlib, http.server, json, os, secrets, subprocess, sys, threading, urllib.parse, urllib.request, webbrowser
@@ -12,7 +13,7 @@ ROOT = Path(os.environ.get("MASTERRUN_ROOT") or Path(__file__).resolve().parents
 acct = sys.argv[1] if len(sys.argv) > 1 else sys.exit(__doc__)
 get = lambda n: subprocess.run([sys.executable, str(MR), "secret", "get", n], capture_output=True, text=True)
 cid, cs = get(f"youtube:{acct}:client-id"), get(f"youtube:{acct}:client-secret")
-if cid.returncode or cs.returncode: sys.exit(f"set the client first: mr.py secret set youtube:{acct}:client-id  and  :client-secret")
+if cid.returncode or cs.returncode: sys.exit("no YouTube client found: put the Google client JSON at Publishing/Credentials/youtube_client_secret.json (see .env.example)")
 cid, cs = cid.stdout.strip(), cs.stdout.strip()
 verifier = secrets.token_urlsafe(64); challenge = base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).rstrip(b"=").decode(); state = secrets.token_urlsafe(16)
 box = {}
@@ -35,5 +36,8 @@ if box.get("state") != state or "code" not in box: sys.exit(f"sign-in did not co
 data = urllib.parse.urlencode({"code": box["code"], "client_id": cid, "client_secret": cs, "redirect_uri": redirect, "grant_type": "authorization_code", "code_verifier": verifier}).encode()
 tok = json.load(urllib.request.urlopen(urllib.request.Request("https://oauth2.googleapis.com/token", data=data)))
 if "refresh_token" not in tok: sys.exit("Google returned no refresh token; remove the app's access at myaccount.google.com/permissions and try again")
-r = subprocess.run(["security", "add-generic-password", "-U", "-s", "MasterRun", "-a", f"youtube:{acct}:refresh-token", "-w", tok["refresh_token"]], capture_output=True, text=True)
-print("saved the refresh token in the Keychain" if r.returncode == 0 else f"Keychain error: {r.stderr}")
+import importlib.util
+_spec = importlib.util.spec_from_file_location("mr", MR); _mr = importlib.util.module_from_spec(_spec); _spec.loader.exec_module(_mr)
+key = "YOUTUBE_REFRESH_TOKEN_" + _mr.env_key(acct)
+_mr.env_write(key, tok["refresh_token"])            # private .env (git-ignored, owner-only); the value is never printed
+print(f"connected {acct}: its login is saved in .env as {key}")
