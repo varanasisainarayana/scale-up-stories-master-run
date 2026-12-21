@@ -1,0 +1,169 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>MasterRun flowcharts</title>
+<style>body{font:16px/1.5 -apple-system,Helvetica,Arial,sans-serif;max-width:1000px;margin:32px auto;padding:0 20px;color:#111}
+pre.mermaid{background:#fafafa;border:1px solid #e5e5e5;border-radius:10px;padding:16px;overflow:auto;text-align:center}
+code{background:#f1f1f1;padding:1px 5px;border-radius:4px}h2{margin-top:40px}</style></head><body>
+<h1>MasterRun flowcharts</h1>
+
+<p>Eight diagrams. They render on GitHub and in any Markdown viewer that supports Mermaid. A page you can open in a browser is in <code>Docs/flowcharts.html</code> (needs internet once, to load the diagram library).</p>
+
+<p>Legend: <b>rounded boxes</b> are steps Claude does; <b>diamonds</b> are decisions; <b>hexagons</b> are approval gates where only you decide.</p>
+
+<hr>
+
+<h2>1. The whole pipeline, start to finish</h2>
+
+<pre class="mermaid">flowchart TD
+    A([You give Claude a video&lt;br/&gt;podcast or case study]) --&gt; B[01 Analyse&lt;br/&gt;transcript, topic, facts, names]
+    B --&gt; C[02 Find shorts&lt;br/&gt;start and end on real pauses]
+    C --&gt; G1{{&quot;Gate 1: you approve the shorts&quot;}}
+    G1 --&gt; D[04 Style&lt;br/&gt;one master style]
+    D --&gt; G2{{&quot;Gate 2: you approve the style&quot;}}
+    G2 --&gt; E[05 Assets&lt;br/&gt;pictures, logos, cards&lt;br/&gt;only with your permission]
+    E --&gt; F[06 Edit&lt;br/&gt;captions, hook, stamps, cut-aways]
+    F --&gt; H[07 QA&lt;br/&gt;technical checks + frame-by-frame look]
+    H --&gt; G3{{&quot;Gate 3: you approve each video&quot;}}
+    G3 --&gt; I[08 Distribution&lt;br/&gt;one short per account&lt;br/&gt;title, caption, hashtags, end card]
+    I --&gt; G4{{&quot;Gate 4: you approve every post&quot;}}
+    G4 --&gt; J[09 Schedule and publish&lt;br/&gt;YouTube and Instagram APIs]
+    J --&gt; G5{{&quot;Gate 5: you approve the schedule&lt;br/&gt;and say go live&quot;}}
+    G5 --&gt; K[Posts are live&lt;br/&gt;links saved to Analytics]
+    K --&gt; L[10 Analytics&lt;br/&gt;numbers, report, proposals]
+    L -. &quot;what to try next&quot; .-&gt; A
+</pre>
+
+<p><b>Project states</b> (stored in <code>Projects/&lt;id&gt;/manifest.json</code>): Created → Analyzing → Shorts extracted → Awaiting shorts approval → Styling and editing → Awaiting video approval → Ready for distribution → Awaiting publishing approval → Scheduled → Published → Analytics available.</p>
+
+<hr>
+
+<h2>2. Who does what</h2>
+
+<pre class="mermaid">flowchart LR
+    U([You&lt;br/&gt;prompts and decisions]) &lt;--&gt; CC[Claude Code&lt;br/&gt;reads MASTER_PROMPT and the 10 skills]
+    CC --&gt; MR[MasterRun folder&lt;br/&gt;scripts, styles, state, approvals]
+    MR --&gt; LOCAL[On your Mac&lt;br/&gt;FFmpeg, Whisper, Remotion]
+    CC --&gt; WEB[Claude in Chrome&lt;br/&gt;only if you allow it]
+    MR --&gt; YT[YouTube Data API]
+    MR --&gt; IG[Instagram Graph API]
+    WEB --&gt; PICS[Web pictures&lt;br/&gt;logged with source and licence]
+    MR -. &quot;never leaves the Mac&quot; .-&gt; SEC[(.env and credentials)]
+</pre>
+
+<p>You never need a terminal. Claude runs the scripts and shows you what happened.</p>
+
+<hr>
+
+<h2>3. The three layers of permission</h2>
+
+<pre class="mermaid">flowchart TD
+    P1[&quot;Layer 1: Claude Code permissions&lt;br/&gt;run commands and edit files in the MasterRun folder&lt;br/&gt;you answer Claude Code&#x27;s own prompts&quot;]
+    P2[&quot;Layer 2: MasterRun permission per project&lt;br/&gt;Chrome pictures, Canva AI, stock sites, fonts, apps, connectors&lt;br/&gt;Claude asks, you answer in chat, it is recorded&quot;]
+    P3[&quot;Layer 3: account permissions&lt;br/&gt;Meta token for Instagram, Google sign-in per YouTube channel&lt;br/&gt;you create them once, Claude never sees a password&quot;]
+    P1 --&gt; P2 --&gt; P3
+    P3 --&gt; OK([Claude can post on your behalf])
+    P2 --&gt; Q{&quot;Used an outside tool&lt;br/&gt;without a recorded yes?&quot;}
+    Q -- yes --&gt; X([Script refuses and stops])
+    Q -- no --&gt; OK2([Continue])
+</pre>
+
+<hr>
+
+<h2>4. How an approval works</h2>
+
+<pre class="mermaid">flowchart TD
+    S[Claude shows exactly what is being approved] --&gt; Y{You answer}
+    Y -- &quot;approve&quot; --&gt; R[Approval recorded with a fingerprint of the item]
+    Y -- &quot;change&quot; --&gt; CH[Claude changes only that item]
+    Y -- &quot;reject&quot; --&gt; RJ[Item goes back one step, reason saved]
+    CH --&gt; S
+    RJ --&gt; S
+    R --&gt; NEXT([Next stage])
+    R -. &quot;item edited later&quot; .-&gt; V[Fingerprint no longer matches&lt;br/&gt;approval is void]
+    V --&gt; S
+</pre>
+
+<p>An approval belongs to one exact item. Change a short&#x27;s timing, a style value, a caption or a schedule time, and that item must be approved again. Nothing publishes with a void approval.</p>
+
+<hr>
+
+<h2>5. Making one short (the editing detail)</h2>
+
+<pre class="mermaid">flowchart TD
+    T[Transcript with timings] --&gt; P[Split the short at real pauses]
+    P --&gt; L[Listen again phrase by phrase in Telugu]
+    L --&gt; CP[Claude writes Roman-script captions&lt;br/&gt;marks each line high, medium or low confidence]
+    CP --&gt; RV{{&quot;You review low-confidence lines&lt;br/&gt;or say render as is&quot;}}
+    RV --&gt; BS[Beat sheet: when you see the presenter,&lt;br/&gt;a picture, a stamp, a card]
+    BS --&gt; PM{&quot;Outside pictures needed?&quot;}
+    PM -- yes --&gt; ASK{{&quot;You allow Chrome for this project&lt;br/&gt;and approve the picture list&quot;}}
+    PM -- no --&gt; PL
+    ASK --&gt; PL[Write the edit plan&lt;br/&gt;and check it against the style rules]
+    PL --&gt; RD[Render 1080 x 1920]
+    RD --&gt; QA[QA: size, loudness, black frames, frozen picture]
+    QA --&gt; LK[Look at the frames: hook, captions,&lt;br/&gt;pictures match the words, numbers match]
+    LK --&gt; OK{All good?}
+    OK -- no --&gt; FIX[Fix the plan, render that video again]
+    FIX --&gt; RD
+    OK -- yes --&gt; G3{{&quot;Gate 3: you approve the video&quot;}}
+</pre>
+
+<hr>
+
+<h2>6. From approved video to live post</h2>
+
+<pre class="mermaid">flowchart TD
+    A[Approved videos] --&gt; B[Assign: each account gets ONE short&lt;br/&gt;spread evenly]
+    B --&gt; C[Write title, caption and hashtags per account&lt;br/&gt;different wording each, true to the clip]
+    C --&gt; D[Validate: limits, hashtags, duplicates]
+    D --&gt; E[Finalize: copy with Follow @handle end card]
+    E --&gt; G4{{&quot;Gate 4: approve all posts&quot;}}
+    G4 --&gt; F[Propose times]
+    F --&gt; G5{{&quot;Gate 5: approve the schedule&lt;br/&gt;and say go live&quot;}}
+    G5 --&gt; T[Test first: ONE Instagram and ONE YouTube post]
+    T --&gt; TC{Both worked?}
+    TC -- no --&gt; DBG[Stop and diagnose, do not retry blindly]
+    TC -- yes --&gt; ALL[Publish the rest]
+    ALL --&gt; V[Verify each link on the platform]
+    V --&gt; REG[Save links to Analytics/Published-Posts]
+    ALL --&gt; FAIL{An upload failed?}
+    FAIL -- &quot;before the publish step&quot; --&gt; CHK[Check the account for a post]
+    CHK -- &quot;no post&quot; --&gt; RETRY[Release the claim, reschedule, try again]
+    CHK -- &quot;post exists&quot; --&gt; REC[Record it, never post twice]
+    FAIL -- &quot;after upload started&lt;br/&gt;no confirmation&quot; --&gt; NC[needs_check: you look at the account first]
+</pre>
+
+<hr>
+
+<h2>7. The analytics loop</h2>
+
+<pre class="mermaid">flowchart LR
+    L[Links saved in&lt;br/&gt;Analytics/Published-Posts] --&gt; F[Collect numbers from YouTube and Instagram]
+    F --&gt; S[(Dated snapshots&lt;br/&gt;Analytics/YouTube and Instagram)]
+    S --&gt; R[Report: by short, account, hook, hour&lt;br/&gt;Analytics/Reports]
+    R --&gt; C[Claude reads it critically:&lt;br/&gt;sample size, freshness, fairness]
+    C --&gt; P[Proposals: hooks, length, times, styles]
+    P --&gt; Y{{&quot;You decide what to change&quot;}}
+    Y --&gt; N([Next project])
+</pre>
+
+<p>Wait about 48 hours before the first useful reading; YouTube watch-time figures lag 2 to 3 days.</p>
+
+<hr>
+
+<h2>8. Podcast or case study: what changes</h2>
+
+<pre class="mermaid">flowchart TD
+    V([Your video]) --&gt; Q{&quot;One presenter&lt;br/&gt;or two or more speakers?&quot;}
+    Q -- &quot;One presenter&lt;br/&gt;case study&quot; --&gt; CS[Master style works as built&lt;br/&gt;presenter beats + real pictures]
+    Q -- &quot;Podcast&lt;br/&gt;two or more speakers&quot; --&gt; PC[Claude needs your help:&lt;br/&gt;who speaks when, who is who]
+    PC --&gt; ST{&quot;Do you have a podcast style?&quot;}
+    ST -- &quot;no (today)&quot; --&gt; W[Use the master style with caveats&lt;br/&gt;or ask Claude to build a podcast style from a reference]
+    ST -- yes --&gt; OK2[Use it]
+    CS --&gt; SH[Pick shorts that stand alone]
+    W --&gt; SH
+    OK2 --&gt; SH
+</pre>
+
+<p>Today MasterRun has <b>one</b> style, measured from presenter case studies. Podcast support is limited and untested: speaker detection is not built.</p>
+
+<script type="module">import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs";
+mermaid.initialize({startOnLoad:true,securityLevel:"loose",flowchart:{htmlLabels:true,curve:"basis"}});</script></body></html>

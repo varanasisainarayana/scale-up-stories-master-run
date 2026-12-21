@@ -29,8 +29,9 @@ Read this file at the start of every session, then `Config/settings.json`, then 
 | `Publishing/` | Accounts, credential references, style-account mapping, schedules, history | via skills 08, 09 |
 | `Projects/<id>/` | One project each: `manifest.json`, Analysis, Extracted-Shorts, Styled-Videos, Approvals, Final-Exports | yes |
 | `Integrations/` | `Tools/` scripts, MCP, Browser and Desktop notes | scripts only when asked |
-| `Analytics/` | Raw metrics and reports | via skill 10 |
-| `Config/` | `settings.json` (shared defaults), `local.json` (this Mac, git-ignored) | `local.json` only |
+| `Analytics/` | `Published-Posts/` (registry of every live post with its link), raw snapshots, reports | via skills 09 and 10 |
+| `Config/` | `settings.json` (shared defaults), `local.json` (this Mac, git-ignored; live-publishing switch and YouTube cap live here) | `local.json` only |
+| `Docs/` | User documentation (guide, checklist, prompts, flowcharts, analytics, troubleshooting, first-run report) | only to keep it true |
 | `Logs/` | `mr.log` (one JSON line per action) | via `mr.py log` |
 
 ## 3. The 10 skills and when to use them
@@ -102,3 +103,22 @@ Use only what the person running MasterRun has granted, per project, recorded wi
 - Plain words, short sentences, no filler. Tell the user the next decision as one clear question.
 - Each response that changes state ends with: what changed, what was verified, what is pending.
 - Name files with clickable relative paths.
+
+## 10. Lessons from the first live run (binding, 2026-12-21)
+
+Full account: `Docs/FIRST_RUN_REPORT_V2_ISRO.md`.
+
+1. **The user never types commands.** You run every command and explain the result in plain words. Point users to `Docs/USER_GUIDE.md` and `Docs/PROMPT_COOKBOOK.md`.
+2. **Confirm what the video is at the start**: case study (one presenter) or podcast (two or more speakers). Podcasts are limited and untested (no speaker detection, no podcast style); say so before doing anything else.
+3. **Register a style in the project before approving it**: `mr.py record <project> styles <Style-id> --json '{}'`, then `mr.py approve <project> style <Style-id>`.
+4. **Pauses.** If the master has a music bed, the default silence level misses real gaps. Detect pauses from the extracted audio at a looser level and re-run the shorts validator.
+5. **Check every second of every render against the captions** (a 1-per-second contact sheet): a stamp, chip or picture must appear when its word is said, not before. Also check legibility on bright pictures, and look for the master video's own graphics showing through "presenter" moments. Automatic QA does not catch these.
+6. **Music is a visible decision.** If the style needs music and none qualifies, tell the user before rendering; a silent render still passes QA.
+7. **Picture credits.** For every outside picture record author and licence, not only the URL. Put the credit line in the post text. Warn about share-alike licences.
+8. **Copy must claim only what the clip says.** Re-read every title and caption against the clip's transcript before showing it. Leave out uncertain figures.
+9. **First live post on any new setup = one Instagram and one YouTube test.** Verify each link on the platform (YouTube: public, right title and channel; Instagram: the media exists through the API). Only then post the rest.
+10. **Never retry blindly.** After a failed upload, look at the account first (latest media through the API). If no post exists, release the claim (`mr.py publish-claim <task> --release`), reschedule, re-approve that one post, and retry a limited number of times. Stop and ask the user after repeated failures; never loop forever. Never post the same thing twice.
+11. **Never print a credential.** Platform API responses can contain tokens (for example paging links). Filter output, never print raw responses, and never paste secrets into chat. If one leaks, tell the user and advise regenerating it.
+12. **Tell the user about test actions on their accounts** (for example unpublished upload containers) before or as soon as you do them.
+13. **After publishing, save the links** to `Analytics/Published-Posts/<project>.csv` and `.json` (short, hook, style, platform, account, handle, title or first line, hashtags, time, post id, link). Move the project through `Awaiting publishing approval`, `Scheduled`, `Published`.
+14. **Mark superseded renders** in your report to the user; only renders with a valid approval may publish.

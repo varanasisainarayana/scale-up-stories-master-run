@@ -1,7 +1,9 @@
 # Example requests (paste into Claude with MasterRun open)
 
 **Full run**
-> Analyze this master video and script, extract two engaging shorts, convert both into four different styles, and prepare them for publishing based on my configured social media accounts.
+> Run a first MasterRun on this video (a case study with one presenter). Analyse, find 3 shorts, style, caption, QA. Do not publish. Stop for my approval at each gate. Ask before using any outside tool.
+
+More prompts, grouped by stage: `Docs/PROMPT_COOKBOOK.md`.
 
 **No script**
 > Here is a master video and no script. Transcribe it, interview me about what I need, then extract 3 shorts of 30-45 seconds for small-business owners.

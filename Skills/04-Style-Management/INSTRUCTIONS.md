@@ -10,6 +10,8 @@
 
 <!-- business:v2 -->
 ## Business content (v2): the style library
+**Current state (from 2026-12-19): only `Style-01-ScaleUp-Master` exists.** The twelve styles described below were removed; keep the text as a description of how styles were built. There is no podcast style today. Register a style in the project before approving it (`mr.py record <project> styles <id> --json '{}'`).
+
 `Styles/` holds twelve business styles (01-10 general, 11-12 derived from the user's own reference edits: see `References/User-Reference-Edits/`). They differ in *structure* (pace, camera, pause handling, caption design and motion, B-roll layout and amount, music, sound effects, grade, graphics theme), not only colour or font. Each has `style-config.json` (executable rules), `STYLE.md` (identity, experience, when to use/avoid, a table of what makes it different), `RULES.md` and `EDITING_PROMPT.md` (what to do for a clip in this style). The twelve:
 01 Cinematic Documentary, 02 Premium Editorial, 03 Data-Driven, 04 Entrepreneurial Story, 05 Professional Podcast, 06 High-Retention Podcast, 07 Motion-Graphics Explainer, 08 Minimal Corporate, 09 Fast Business Shorts, 10 Investigative, 11 Evidence Explainer (presenter, evidence-led), 12 Podcast Cutaway Highlights.
 

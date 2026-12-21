@@ -27,16 +27,25 @@ It lists what is installed and what is missing, why it matters, and the fix. "Re
 
 ## 3. Open the folder in Claude
 
-Open `MasterRun` in Claude Code. Claude reads `CLAUDE.md` and `MASTER_PROMPT.md` and loads the 10 skills (`.claude/skills/`). Give Claude access to Chrome (the Claude in Chrome extension or the built-in browser) if you want it to research stock footage, logos or facts: **you** grant that access; Claude does not assume it.
+Open `MasterRun` in Claude Code. Claude reads `CLAUDE.md` and `MASTER_PROMPT.md` and loads the 10 skills (`.claude/skills/`). You then work **only by prompting**: Claude runs every command and shows you the result. Read [Docs/USER_GUIDE.md](Docs/USER_GUIDE.md) next.
+
+Three kinds of permission are involved (full table in the user guide):
+1. **Claude Code** asks before running commands or editing files in this folder. Choose Allow.
+2. **MasterRun, per project**: Claude asks before using any outside tool (Chrome pictures, Canva AI, stock sites, a font download, an app, a connector) and records your answer. Give Claude access to Chrome (the Claude in Chrome extension or the built-in browser) if you want it to find pictures or check facts: **you** grant that, Claude does not assume it.
+3. **Accounts**: the Meta token and Google sign-ins below. You create them; Claude never sees a password.
 
 ## 4. Connect your accounts (you do this; Claude never sees a password)
 
-1. Copy `Publishing/Accounts/templates/account.template.json` (YouTube) or `instagram.template.json` to `Publishing/Accounts/<account_id>.json` and fill in the name, niche, audience, time zone, daily limit, hashtag rules. No tokens in these files.
-2. Give each account its style (one style per account): `python3 Skills/08-Content-Distribution/Scripts/account_styles.py set <Style-id> --all` (see `Publishing/Account-Style-Mapping/README.md`).
-3. Store secrets in the macOS Keychain (typed hidden): `python3 Integrations/Tools/mr.py secret set <name>` for the names in your account file. Details and where to get each value: `Publishing/Credentials/README.md`.
-4. YouTube sign-in: `python3 Skills/09-Scheduling-Publishing/Scripts/connect_youtube.py <account_id>` (opens your browser).
-5. Credentials (private, never in git): `cp .env.example .env`, `chmod 600 .env`, put the Meta access token in `META_ACCESS_TOKEN=`, save the Google OAuth client JSON as `Publishing/Credentials/youtube_client_secret.json`, then connect each YouTube channel once with `connect_youtube.py <account_id>`. Check with `mr.py secret status`. Details: `Publishing/Credentials/README.md`.
-Until a post has gone out successfully as a test, treat the publishing path as unproven.
+Secrets live only in the private `.env` file and `Publishing/Credentials/` (both git-ignored). Check what is found at any time, without showing values: ask Claude, or `python3 Integrations/Tools/mr.py secret status`.
+
+1. **Account files.** Copy `Publishing/Accounts/templates/account.template.json` (YouTube) or `instagram.template.json` to `Publishing/Accounts/<account_id>.json` and fill in the name, handle, niche, audience, time zone, daily limit, tone and hashtag rules (`always_hashtags` go on every post of that account). No tokens in these files. Or tell Claude your accounts and let it draft them.
+2. **Style per account** (one style per account): `account_styles.py set <Style-id> --all` (see `Publishing/Account-Style-Mapping/README.md`).
+3. **Instagram.** Each account must be a professional (Business or Creator) account connected through your Meta business portfolio. Create one **System User access token** with `instagram_basic` and `instagram_content_publish`, and put it in `.env` as `META_ACCESS_TOKEN=` (`cp .env.example .env`, `chmod 600 .env`). Each account file needs its `ig_user_id`.
+4. **YouTube.** In Google Cloud Console create a project, enable **YouTube Data API v3**, and create an **OAuth client of type "Desktop app"**. Save its JSON as `Publishing/Credentials/youtube_client_secret.json`. Then connect each channel once: `python3 Skills/09-Scheduling-Publishing/Scripts/connect_youtube.py <account_id>` (you sign in with the Google account that owns the channel; its login is saved in `.env`). Or ask Claude to run it for you; **you** type the Google password in the browser.
+5. **YouTube limits to know.** A new Google project gets about 6 uploads a day in total, and Google may keep videos from an unaudited project private. If your quota is higher, set it: in `Config/local.json`, `"publishing": {"youtube_daily_upload_cap": <your number>}`.
+6. Check: `mr.py secret status`. Details: `Publishing/Credentials/README.md`.
+
+The publishing path was **proven on a live run on 2026-12-21** (27 of 29 posts), but each new setup should still start with one test post per platform.
 
 ## 5. Add your material and run
 
@@ -46,7 +55,7 @@ No script? Claude transcribes the video and interviews you with a few targeted q
 
 ## 6. Scheduled publishing: what happens when the Mac sleeps
 
-Publishing is off (dry run) by default. To go live you do two things on purpose: set `"publishing": {"dry_run_default": false}` in `Config/local.json`, and approve installing the background job (`install_scheduler.py install --approved --live`).
+Publishing is off (dry run) by default. **To post now** you do one thing on purpose: set `"publishing": {"dry_run_default": false}` in `Config/local.json` (Claude does this when you say "go live"), then Claude posts task by task with `publish_runner.py --live --once-task ...`, after your Gate 5 approval. **To post on a schedule while you are away** you also approve installing the background job (`install_scheduler.py install --approved --live`); that job has not been tried unattended yet. Always post **one Instagram and one YouTube test first**.
 
 | Mac state | What happens |
 |---|---|
@@ -54,7 +63,7 @@ Publishing is off (dry run) by default. To go live you do two things on purpose:
 | Asleep | The job runs when the Mac wakes. A post overdue by up to 6 hours (setting `publishing.grace_hours`) is sent on wake; later than that it is marked `missed` and waits for you. |
 | Offline | The login step fails before any upload, so it is safe: it retries (2 times, 10 minutes apart), then stops as `failed`. |
 | Powered off | Nothing runs. Same rules apply when it next starts. |
-| Upload started but no confirmation | Marked `needs_check`; never retried automatically. Look at the account first. |
+| Upload started but no confirmation, or the platform refused it | Marked `needs_check`; never retried automatically. Claude checks the account for a post first, then releases the claim and retries only if there is none. |
 
 For posting while your Mac is off, a hosted scheduler would be needed; that is not set up and would need your approval first.
 
@@ -71,9 +80,9 @@ For posting while your Mac is off, a hosted scheduler would be needed; that is n
 | YouTube posts come out private | Google keeps unverified API projects private until audited |
 | Run the tests | `bash Integrations/Tools/run_tests.sh` |
 
-## 8. Sharing MasterRun with a teammate
+## 8. Moving or sharing MasterRun
 
-Copy the folder without `Inputs/`, `Projects/`, `Logs/` and your account files (the `.gitignore` already excludes them). Never copy Keychain items; each person connects their own accounts.
+`git clone` the repository, or copy the folder without `Inputs/`, `Projects/`, `Logs/`. These are **not** in git and must be copied privately if you want them: `Publishing/Accounts/*.json`, `.env`, `Publishing/Credentials/youtube_client_secret.json`, `Config/local.json`. A teammate should connect their own YouTube channels (sign in again on their Mac). See "Moving MasterRun to another computer" in [Docs/USER_GUIDE.md](Docs/USER_GUIDE.md).
 
 ## Business content setup (v2)
 1. **Music**: nothing is bundled. Download or generate instrumental tracks you may use commercially into `Assets/Audio/Music/<category>/` and add each to `Assets/Audio/Music/catalog.json` (see that folder's README). Without any, videos render without music and say so.
@@ -82,5 +91,5 @@ Copy the folder without `Inputs/`, `Projects/`, `Logs/` and your account files (
 4. **Accounts**: one style per account (`account_styles.py`); each case study posts ONE short per account (`distribution.py assign`), see `Publishing/Account-Style-Mapping/README.md`.
 5. **AI visuals/music** are off by default (`assets.ai_clips: "off"`); each AI asset needs your approval and is labelled illustrative.
 
-### Verified and not verified (2026-12-19)
+### Verified and not verified (2026-12-19; **superseded**: see README "What was verified" and Docs/FIRST_RUN_REPORT_V2_ISRO.md, which cover the live run of 2026-12-21)
 Verified on this Mac with sample material: transcription pipeline, classification/beat/moment tools, the house style's validation, renderer features (title hook, chips, logo plates, stamps, tags, blur-fit and push-in stills, pills, end card; rendered on a 14 s piece of real presenter footage with placeholder pictures; the look with real B-roll has not been judged yet), the per-project permission gate, graphics integrity checks, approvals bound to content hashes, a dry-run publishing and scheduling run. **Not verified**: real YouTube/Instagram API publishing and OAuth, the launchd job on your account, stock-site downloads, any AI generation tool, real analytics, exact Telugu words (the small model cannot decode Telugu; Whisper large-v3 in English mode gave a coherent English rendering with timestamps on your five edits, 3 to 4 times faster than real time, but its figures are not checked against the audio and it is a rendering, not what was said, so it is never shown on screen: Roman-script captions are made per short from the Telugu heard phrase by phrase plus that meaning, written by the agent and reviewed by the owner, and their accuracy on your real footage is not yet verified), automatic speaker detection (not built), real founder photos and real map data in graphics.

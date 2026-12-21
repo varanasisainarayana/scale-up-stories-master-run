@@ -25,3 +25,8 @@ The main channel carries the full stories; distribution accounts carry short-for
 ## One short per account (owner's rule, 2026-12-19)
 A case study posts ONE short to each account, in that account's own style. Order: shorts approved (Gate 1) -> `distribution.py assign <project>` (show the owner the table: which short goes to which account; apply their changes with `--set`) -> `render_batch.py <project> --assigned` (only the needed short x style pairs) -> Gate 3 -> `distribution.py plan` (one task per account) -> metadata -> `validate` -> `finalize` (end card per handle) -> Gate 4.
 Never plan several shorts or several styles for one account from one case study. The old style-to-accounts mapping file is gone; styles live on the accounts.
+
+## Added after the first live run (2026-12-21)
+- Hashtags that must be on every post are added to each account's `caption_rules.always_hashtags`; count them within `max_hashtags`.
+- Run `finalize` before Gate 4 when possible; it did not void any approval when run after.
+- Picture credits for Creative Commons or open-government licences go in the caption or description. Re-read every title and caption against the clip's transcript: claim only what the clip says.
