@@ -17,12 +17,21 @@ class NotStarted(Exception):
 
 
 def real_http(method, url, headers=None, data=None, timeout=300):
-    req = urllib.request.Request(url, data=data, method=method, headers=headers or {})
+    """HTTPS request that keeps header names exactly as written. urllib capitalises them ("file_size" -> "File_size"), and Meta's
+    resumable-upload host (rupload.facebook.com) then answers 400 ProcessingFailedError. No `Expect: 100-continue` is sent either."""
+    import http.client
+    u = urllib.parse.urlsplit(url)
+    conn = (http.client.HTTPSConnection if u.scheme == "https" else http.client.HTTPConnection)(u.netloc, timeout=timeout)
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as r:
-            return r.status, dict(r.headers), r.read()
-    except urllib.error.HTTPError as e:
-        return e.code, dict(e.headers), e.read()
+        conn.putrequest(method, (u.path or "/") + (("?" + u.query) if u.query else ""), skip_accept_encoding=True)
+        h = dict(headers or {})
+        if data is not None and not any(k.lower() == "content-length" for k in h): h["Content-Length"] = str(len(data))
+        for k, v in h.items(): conn.putheader(k, v)
+        conn.endheaders(data)
+        r = conn.getresponse()
+        return r.status, dict(r.getheaders()), r.read()
+    finally:
+        conn.close()
 
 
 def _json(body):
